@@ -33,6 +33,7 @@ public class HttpClientInstrumentedTest {
                 .build();
         HandshakeCertificates certificates = new HandshakeCertificates.Builder()
                 .heldCertificate(certificate)
+                .addTrustedCertificate(certificate.certificate())
                 .build();
         server.useHttps(certificates.sslSocketFactory(), false);
         server.enqueue(new MockResponse().setBody(
