@@ -19,7 +19,7 @@ import java.util.concurrent.Executor;
 public final class BiometricLock {
     private static final long BACKGROUND_TIMEOUT_MS = 60_000L;
     private static final int AUTHENTICATORS =
-            BiometricManager.Authenticators.BIOMETRIC_WEAK
+            BiometricManager.Authenticators.BIOMETRIC_STRONG
                     | BiometricManager.Authenticators.DEVICE_CREDENTIAL;
 
     private static volatile boolean locked = true;
@@ -90,6 +90,9 @@ public final class BiometricLock {
                     @Override
                     public void onAuthenticationSucceeded(
                             BiometricPrompt.AuthenticationResult result) {
+                        // Authenticate the Keystore key before exposing any
+                        // decrypted secret to the rest of the app.
+                        SecureStore.enableAuthentication(activity);
                         unlock();
                         onUnlocked.run();
                     }

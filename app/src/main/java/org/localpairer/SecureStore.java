@@ -36,15 +36,22 @@ final class SecureStore {
     private static final String LEGACY_ALIAS = "adorsysKeyPair";
     private static final String ENCRYPTED_FILE = "org.localpairer.secure_prefs_v2";
     private static final String KEY_ALIAS = "localpairer_secret_store";
+    private static final String AUTH_KEY_ALIAS = "localpairer_secret_store_auth";
+    private static final String AUTH_MIGRATED = "authenticated_key_migrated";
     private static final String MIGRATED = "legacy_migrated";
     private static final String ENCRYPTED_MIGRATED = "encrypted_v2_migrated";
+    private static final int AUTH_VALIDITY_SECONDS = 300;
 
     private static SharedPreferences preferences;
+    private static volatile boolean authenticatedKeyActive;
 
     private SecureStore() {
     }
 
     static synchronized String get(Context context, String key) {
+        if (BiometricLock.isLocked(context)) {
+            return null;
+        }
         SharedPreferences store = open(context);
         if (store == null) {
             return null;
@@ -62,6 +69,10 @@ final class SecureStore {
     }
 
     static synchronized boolean put(Context context, String key, String value) {
+        if (BiometricLock.isLocked(context)) {
+            Log.w(TAG, "Secure storage is locked; refusing to persist a secret.");
+            return false;
+        }
         SharedPreferences store = open(context);
         if (store == null) {
             Log.e(TAG, "Secure storage unavailable; refusing to persist a secret.");
@@ -92,6 +103,7 @@ final class SecureStore {
             migrateEncryptedPreferences(appContext, store);
             migrateAdorsysPreferences(appContext, store);
             preferences = store;
+            authenticatedKeyActive = store.getBoolean(AUTH_MIGRATED, false);
             return preferences;
         } catch (Exception e) {
             Log.e(TAG, "Could not open encrypted preferences.", e);
@@ -181,9 +193,56 @@ final class SecureStore {
         }
     }
 
+    /**
+     * Re-encrypts every stored secret under a Keystore key that requires
+     * recent biometric or device-credential authentication. Called only after
+     * {@link BiometricLock} has authenticated the user.
+     */
+    static synchronized boolean enableAuthentication(Context context) {
+        SharedPreferences store = open(context);
+        if (store == null) {
+            return false;
+        }
+        if (store.getBoolean(AUTH_MIGRATED, false)) {
+            authenticatedKeyActive = true;
+            return true;
+        }
+        try {
+            SecretKey authKey = authenticatedKey();
+            SecretKey legacyKey = legacySecretKey();
+            SharedPreferences.Editor editor = store.edit();
+            for (Map.Entry<String, ?> entry : store.getAll().entrySet()) {
+                Object value = entry.getValue();
+                if (!(value instanceof String)
+                        || entry.getKey().equals(MIGRATED)
+                        || entry.getKey().equals(ENCRYPTED_MIGRATED)
+                        || entry.getKey().equals(AUTH_MIGRATED)) {
+                    continue;
+                }
+                String plain = decryptWith(legacyKey, entry.getKey(), (String) value);
+                editor.putString(entry.getKey(),
+                        encryptWith(authKey, entry.getKey(), plain));
+            }
+            editor.putBoolean(AUTH_MIGRATED, true);
+            if (!editor.commit()) {
+                return false;
+            }
+            authenticatedKeyActive = true;
+            return true;
+        } catch (Exception e) {
+            Log.e(TAG, "Could not migrate secrets to an authenticated key.", e);
+            return false;
+        }
+    }
+
     private static String encrypt(String key, String value) throws Exception {
+        return encryptWith(secretKey(), key, value);
+    }
+
+    private static String encryptWith(SecretKey secretKey, String key,
+                                      String value) throws Exception {
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
-        cipher.init(Cipher.ENCRYPT_MODE, secretKey());
+        cipher.init(Cipher.ENCRYPT_MODE, secretKey);
         cipher.updateAAD(key.getBytes(StandardCharsets.UTF_8));
         byte[] iv = cipher.getIV();
         byte[] encrypted = cipher.doFinal(value.getBytes(StandardCharsets.UTF_8));
@@ -192,6 +251,11 @@ final class SecureStore {
     }
 
     private static String decrypt(String key, String value) throws Exception {
+        return decryptWith(secretKey(), key, value);
+    }
+
+    private static String decryptWith(SecretKey secretKey, String key,
+                                      String value) throws Exception {
         String[] parts = value.split(":", 2);
         if (parts.length != 2) {
             throw new IllegalArgumentException("Malformed encrypted value");
@@ -199,12 +263,48 @@ final class SecureStore {
         byte[] iv = Base64.decode(parts[0], Base64.NO_WRAP);
         byte[] encrypted = Base64.decode(parts[1], Base64.NO_WRAP);
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
-        cipher.init(Cipher.DECRYPT_MODE, secretKey(), new GCMParameterSpec(128, iv));
+        cipher.init(Cipher.DECRYPT_MODE, secretKey, new GCMParameterSpec(128, iv));
         cipher.updateAAD(key.getBytes(StandardCharsets.UTF_8));
         return new String(cipher.doFinal(encrypted), StandardCharsets.UTF_8);
     }
 
     private static SecretKey secretKey() throws Exception {
+        return authenticatedKeyActive ? authenticatedKey() : legacySecretKey();
+    }
+
+    private static SecretKey authenticatedKey() throws Exception {
+        KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
+        keyStore.load(null);
+        if (!keyStore.containsAlias(AUTH_KEY_ALIAS)) {
+            KeyGenerator generator = KeyGenerator.getInstance(
+                    KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+            KeyGenParameterSpec.Builder builder = new KeyGenParameterSpec.Builder(
+                    AUTH_KEY_ALIAS,
+                    KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                    .setKeySize(256)
+                    .setUserAuthenticationRequired(true)
+                    .setInvalidatedByBiometricEnrollment(true);
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                builder.setUserAuthenticationParameters(AUTH_VALIDITY_SECONDS,
+                        KeyProperties.AUTH_BIOMETRIC_STRONG
+                                | KeyProperties.AUTH_DEVICE_CREDENTIAL);
+            } else {
+                builder.setUserAuthenticationValidityDurationSeconds(
+                        AUTH_VALIDITY_SECONDS);
+            }
+            generator.init(builder.build());
+            generator.generateKey();
+        }
+        try {
+            return (SecretKey) keyStore.getKey(AUTH_KEY_ALIAS, null);
+        } catch (UnrecoverableKeyException e) {
+            throw new IllegalStateException("Authenticated key is unavailable", e);
+        }
+    }
+
+    private static SecretKey legacySecretKey() throws Exception {
         KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
         keyStore.load(null);
         if (!keyStore.containsAlias(KEY_ALIAS)) {
