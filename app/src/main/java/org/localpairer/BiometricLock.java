@@ -78,6 +78,12 @@ public final class BiometricLock {
         return locked;
     }
 
+    static void resetForProcessForTest() {
+        locked = true;
+        backgroundAt = 0;
+        startedActivities = 0;
+    }
+
     public static void ensureUnlocked(FragmentActivity activity, Runnable onUnlocked) {
         if (!isLocked(activity)) {
             unlock();

@@ -49,7 +49,7 @@ final class SecureStore {
     }
 
     static synchronized String get(Context context, String key) {
-        if (BiometricLock.isLocked(context)) {
+        if (BiometricLock.isLockedForTest()) {
             return null;
         }
         SharedPreferences store = open(context);
@@ -69,7 +69,7 @@ final class SecureStore {
     }
 
     static synchronized boolean put(Context context, String key, String value) {
-        if (BiometricLock.isLocked(context)) {
+        if (BiometricLock.isLockedForTest()) {
             Log.w(TAG, "Secure storage is locked; refusing to persist a secret.");
             return false;
         }
