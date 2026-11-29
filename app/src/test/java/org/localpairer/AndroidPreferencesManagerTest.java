@@ -1,6 +1,8 @@
 package org.localpairer;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 
@@ -34,4 +36,62 @@ public class AndroidPreferencesManagerTest {
                 AndroidPreferencesManager.loadAllMqttConfigurations(context)
                         .get(1).getHostname());
     }
+    @Test
+    public void booleanAndEndpointPreferencesRoundTrip() {
+        Context context = RuntimeEnvironment.getApplication();
+        context.getSharedPreferences("org.localpairer.shared_preferences",
+                Context.MODE_PRIVATE).edit().clear().commit();
+
+        AndroidPreferencesManager.setDisclaimerAccepted(context, true);
+        AndroidPreferencesManager.setPairingDebugEnabled(context, true);
+        AndroidPreferencesManager.setAdvancedMode(context, true);
+        AndroidPreferencesManager.saveBrokerEndpoint(context,
+                new BrokerEndpoint("broker.local", false, 2003, 2004));
+
+        assertTrue(AndroidPreferencesManager.isDisclaimerAccepted(context));
+        assertTrue(AndroidPreferencesManager.isPairingDebugEnabled(context));
+        assertTrue(AndroidPreferencesManager.isAdvancedMode(context));
+        BrokerEndpoint endpoint = AndroidPreferencesManager.loadBrokerEndpoint(context);
+        assertEquals("broker.local", endpoint.getHost());
+        assertFalse(endpoint.isHttps());
+        assertEquals(2003, endpoint.getHttpPort());
+        assertEquals(2004, endpoint.getHttpsPort());
+    }
+
+    @Test
+    public void declinedWifiNetworksCanBeMarkedAndCleared() {
+        Context context = RuntimeEnvironment.getApplication();
+        context.getSharedPreferences("org.localpairer.shared_preferences",
+                Context.MODE_PRIVATE).edit().clear().commit();
+
+        AndroidPreferencesManager.markWifiDeclined(context, "Home");
+        assertTrue(AndroidPreferencesManager.isWifiDeclined(context, "Home"));
+        AndroidPreferencesManager.clearWifiDeclined(context, "Home");
+        assertFalse(AndroidPreferencesManager.isWifiDeclined(context, "Home"));
+    }
+
+    @Test
+    public void lastDeviceWifiRoundTrips() {
+        Context context = RuntimeEnvironment.getApplication();
+        context.getSharedPreferences("org.localpairer.shared_preferences",
+                Context.MODE_PRIVATE).edit().clear().commit();
+
+        AndroidPreferencesManager.storeLastDeviceWifi(
+                context, "Meross_AP", "AA:BB:CC:DD:EE:FF");
+        AllowedWifiNetworks.Entry entry =
+                AndroidPreferencesManager.loadLastDeviceWifi(context);
+        assertEquals("Meross_AP", entry.ssid);
+        assertEquals("AA:BB:CC:DD:EE:FF", entry.bssid);
+    }
+
+    @Test
+    public void invalidMqttJsonIsIgnored() {
+        Context context = RuntimeEnvironment.getApplication();
+        context.getSharedPreferences("org.localpairer.shared_preferences",
+                Context.MODE_PRIVATE).edit()
+                .putString("mqtt", "not-json").commit();
+
+        assertTrue(AndroidPreferencesManager.loadAllMqttConfigurations(context).isEmpty());
+    }
+
 }
