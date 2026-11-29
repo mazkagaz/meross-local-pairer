@@ -1,5 +1,6 @@
 package org.localpairer;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.security.keystore.KeyGenParameterSpec;
@@ -137,6 +138,7 @@ final class SecureStore {
         }
     }
 
+    @SuppressLint("ApplySharedPref")
     static synchronized boolean completeAuthentication(Context context,
                                                         SessionChallenge challenge,
                                                         Cipher authenticatedCipher) {
@@ -177,6 +179,7 @@ final class SecureStore {
         sessionKey = null;
     }
 
+    @SuppressLint("ApplySharedPref")
     private static void migrateSecretsToSession(SharedPreferences store) {
         if (store.getBoolean(SESSION_MIGRATED, false)) {
             return;
