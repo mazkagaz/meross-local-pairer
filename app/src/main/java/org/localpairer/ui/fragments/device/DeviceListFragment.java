@@ -21,6 +21,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.localpairer.AndroidPreferencesManager;
+import org.localpairer.UiLifecycle;
 import org.localpairer.NetworkPolicy;
 import org.localpairer.R;
 import org.localpairer.model.HttpClientManager;
@@ -131,26 +132,30 @@ public class DeviceListFragment extends Fragment {
         HttpClientManager.getInstance().asyncListDevices(new HttpClientManager.Callback<List<DeviceInfo>>() {
             @Override
             public void onSuccess(List<DeviceInfo> result) {
-                mAdapter.setItems(result);
-                mRefreshButton.setEnabled(true);
-                dialog.dismiss();
+                UiLifecycle.runOnUi(DeviceListFragment.this, () -> {
+                    mAdapter.setItems(result);
+                    mRefreshButton.setEnabled(true);
+                    dialog.dismiss();
+                });
             }
 
             @Override
             public void onFailure(Exception result) {
-                mRefreshButton.setEnabled(true);
-                dialog.dismiss();
-                String tlsError = org.localpairer.AndroidTlsPolicy.pinMismatchMessage(result);
-                if (tlsError != null) {
-                    requireActivity().runOnUiThread(() ->
-                            org.localpairer.TlsPinMismatchDialog.show(
-                                    requireContext(), creds.getApiServer(), result,
-                                    DeviceListFragment.this::updateData));
-                    return;
-                }
-                Toast.makeText(requireContext(),
-                        "Failed to obtain device list.",
-                        Toast.LENGTH_LONG).show();
+                UiLifecycle.runOnUi(DeviceListFragment.this, () -> {
+                    mRefreshButton.setEnabled(true);
+                    dialog.dismiss();
+                    String tlsError =
+                            org.localpairer.AndroidTlsPolicy.pinMismatchMessage(result);
+                    if (tlsError != null) {
+                        org.localpairer.TlsPinMismatchDialog.show(
+                                requireContext(), creds.getApiServer(), result,
+                                DeviceListFragment.this::updateData);
+                        return;
+                    }
+                    Toast.makeText(requireContext(),
+                            "Failed to obtain device list.",
+                            Toast.LENGTH_LONG).show();
+                });
             }
         });
     }
@@ -218,7 +223,7 @@ public class DeviceListFragment extends Fragment {
         new Thread(() -> {
             try {
                 new MerossHttpClient(credentials).renameDevice(device.getUuid(), name);
-                requireActivity().runOnUiThread(() -> {
+                UiLifecycle.runOnUi(this, () -> {
                     dialog.dismiss();
                     Toast.makeText(requireContext(), "Device renamed: " + name,
                             Toast.LENGTH_LONG).show();
@@ -226,7 +231,7 @@ public class DeviceListFragment extends Fragment {
                 });
             } catch (Exception e) {
                 String message = e.getMessage();
-                requireActivity().runOnUiThread(() ->
+                UiLifecycle.runOnUi(this, () ->
                         Toast.makeText(requireContext(),
                                 "Could not rename the device: " + message,
                                 Toast.LENGTH_LONG).show());
@@ -256,13 +261,14 @@ public class DeviceListFragment extends Fragment {
         new Thread(() -> {
             try {
                 new MerossHttpClient(credentials).deleteDevice(device.getUuid());
-                requireActivity().runOnUiThread(() -> {
+                UiLifecycle.runOnUi(this, () -> {
                     Toast.makeText(requireContext(),
-                            "Device forgotten: " + device.getDevName(), Toast.LENGTH_LONG).show();
+                            "Device forgotten: " + device.getDevName(),
+                            Toast.LENGTH_LONG).show();
                     updateData();
                 });
             } catch (Exception e) {
-                requireActivity().runOnUiThread(() ->
+                UiLifecycle.runOnUi(this, () ->
                         Toast.makeText(requireContext(),
                                 "Could not forget the device: " + e.getMessage(),
                                 Toast.LENGTH_LONG).show());
