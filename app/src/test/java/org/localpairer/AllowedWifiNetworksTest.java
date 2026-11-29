@@ -61,4 +61,25 @@ public class AllowedWifiNetworksTest {
         assertTrue(AllowedWifiNetworks.isAllowed(
                 context, "Home", "AA:BB:CC:DD:EE:99"));
     }
+    @Test
+    public void removeOnlyDeletesTheMatchingAccessPoint() {
+        AllowedWifiNetworks.add(context, "Home", "AA:BB:CC:DD:EE:01");
+        AllowedWifiNetworks.add(context, "Home", "AA:BB:CC:DD:EE:02");
+
+        AllowedWifiNetworks.remove(context,
+                new AllowedWifiNetworks.Entry("Home", "AA:BB:CC:DD:EE:01"));
+
+        assertFalse(AllowedWifiNetworks.isAllowed(
+                context, "Home", "AA:BB:CC:DD:EE:01"));
+        assertTrue(AllowedWifiNetworks.isAllowed(
+                context, "Home", "AA:BB:CC:DD:EE:02"));
+    }
+
+    @Test
+    public void duplicateEntryIsIgnored() {
+        AllowedWifiNetworks.add(context, "Home", "AA:BB:CC:DD:EE:01");
+        AllowedWifiNetworks.add(context, "Home", "AA:BB:CC:DD:EE:01");
+        assertEquals(1, AllowedWifiNetworks.load(context).size());
+    }
+
 }

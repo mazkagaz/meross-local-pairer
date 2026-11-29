@@ -4,7 +4,12 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
 
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 35)
 public class PairingLogTest {
     @Test
     public void copiedLogRedactsNetworkIdentifiers() {
@@ -24,4 +29,15 @@ public class PairingLogTest {
         assertTrue(PairingLog.redact("wifi connected")
                 .contains("wifi connected"));
     }
+    @Test
+    public void enabledLogCanBeDumpedAndCleared() {
+        PairingLog.setEnabled(true);
+        PairingLog.clear();
+        PairingLog.log("app", "started");
+        assertTrue(PairingLog.dump().contains("started"));
+        PairingLog.clear();
+        assertFalse(PairingLog.dump().contains("started"));
+        PairingLog.setEnabled(false);
+    }
+
 }
