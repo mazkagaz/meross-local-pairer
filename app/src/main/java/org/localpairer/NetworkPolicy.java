@@ -35,7 +35,14 @@ public final class NetworkPolicy {
 
     public static void ensureAllowed(Activity activity, String ssid, String bssid,
                                      Runnable onAllowed) {
-        if (ssid == null || MerossUtils.isMerossAp(ssid)
+        if (ssid == null || ssid.trim().isEmpty()) {
+            Toast.makeText(activity,
+                    "Unable to identify the current Wi-Fi network. Enable Wi-Fi and Location services.",
+                    Toast.LENGTH_LONG).show();
+            PairingLog.log("network", "blocked unknown ssid");
+            return;
+        }
+        if (MerossUtils.isMerossAp(ssid)
                 || AllowedWifiNetworks.isAllowed(activity, ssid, bssid)) {
             onAllowed.run();
             return;

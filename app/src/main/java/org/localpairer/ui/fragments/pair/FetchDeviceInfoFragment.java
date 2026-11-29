@@ -270,7 +270,9 @@ public class FetchDeviceInfoFragment extends AbstractWifiFragment {
                         scanWifiTask.setState(TaskLine.TaskState.completed);
                         break;
                     case ERROR:
-                        Snackbar.make(FetchDeviceInfoFragment.this.getView(), error, Snackbar.LENGTH_LONG).show();
+                        if (isAdded() && getView() != null) {
+                            Snackbar.make(getView(), error, Snackbar.LENGTH_LONG).show();
+                        }
                         if (currentTask != null) {
                             currentTask.setState(TaskLine.TaskState.failed);
                         }

@@ -213,8 +213,17 @@ public class ConfigureWifiFragment extends AbstractWifiFragment {
     @Override
     public void onDestroy() {
         super.onDestroy();
-        if (mDiscoveryInProgress)
+        if (mDiscoveryInProgress) {
             mNsdManager.stopServiceDiscovery(mDiscoveryListener);
+            mDiscoveryInProgress = false;
+        }
+        if (mTimer != null) {
+            mTimer.cancel();
+            mTimer = null;
+        }
+        if (mUiHandler != null) {
+            mUiHandler.removeCallbacksAndMessages(null);
+        }
         mResolveInProgress = false;
     }
 

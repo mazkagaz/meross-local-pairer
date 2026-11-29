@@ -86,12 +86,14 @@ public final class AllowedWifiNetworks {
             return;
         }
         List<Entry> entries = load(context);
+        String normalizedBssid = bssid == null ? "" : bssid;
         for (int i = 0; i < entries.size(); i++) {
             Entry entry = entries.get(i);
-            if (entry.ssid.equals(ssid)) {
-                // Refresh the BSSID if the access point changed.
-                entries.remove(i);
-                break;
+            if (entry.ssid.equals(ssid)
+                    && (entry.bssid == null ? "" : entry.bssid)
+                    .equalsIgnoreCase(normalizedBssid)) {
+                // Already trusted; keep the other access points of this SSID.
+                return;
             }
         }
         entries.add(new Entry(ssid, bssid));
@@ -116,19 +118,27 @@ public final class AllowedWifiNetworks {
         if (ssid == null) {
             return false;
         }
-        for (Entry entry : load(context)) {
-            if (!entry.ssid.equals(ssid)) {
-                continue;
-            }
-            if (entry.bssid == null || entry.bssid.isEmpty()) {
+        List<Entry> entries = load(context);
+        // An SSID-only entry is an explicit trust decision for every access
+        // point of that network.
+        for (Entry entry : entries) {
+            if (entry.ssid.equals(ssid)
+                    && (entry.bssid == null || entry.bssid.isEmpty())) {
                 return true;
             }
-            if (bssid == null || bssid.isEmpty()
-                    || "02:00:00:00:00:00".equals(bssid)) {
-                // The OS did not expose a usable BSSID; the SSID is enough.
+        }
+        if (bssid == null || bssid.isEmpty()
+                || "02:00:00:00:00:00".equals(bssid)) {
+            // BSSID-scoped entries cannot be checked without a usable BSSID.
+            // Do not fail open.
+            return false;
+        }
+        for (Entry entry : entries) {
+            if (entry.ssid.equals(ssid)
+                    && entry.bssid != null
+                    && entry.bssid.equalsIgnoreCase(bssid)) {
                 return true;
             }
-            return entry.bssid.equalsIgnoreCase(bssid);
         }
         return false;
     }
