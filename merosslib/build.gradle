@@ -6,15 +6,17 @@ dependencies {
     implementation 'org.jetbrains:annotations:26.1.0'
     compileOnly 'org.projectlombok:lombok:1.18.48'
     annotationProcessor 'org.projectlombok:lombok:1.18.48'
-    api 'com.squareup.okhttp:okhttp:2.7.5'
+    api 'com.squareup.okhttp3:okhttp:5.5.1'
     api 'commons-codec:commons-codec:1.23.0'
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'com.squareup.okhttp3:mockwebserver:5.5.1'
+    testImplementation 'com.squareup.okhttp3:okhttp-tls:5.5.1'
 
 }
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(11)
+        languageVersion = JavaLanguageVersion.of(17)
     }
 }
 

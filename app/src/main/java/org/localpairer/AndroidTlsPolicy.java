@@ -99,14 +99,13 @@ public final class AndroidTlsPolicy implements TlsPolicy {
     }
 
     @Override
-    public SSLSocketFactory socketFactoryFor(String url) {
+    public X509TrustManager trustManagerFor(String url) {
         String key = hostKey(url);
         if (key == null) {
             return null;
         }
-        try {
-            final String hostKey = key;
-            final X509TrustManager trustManager = new X509TrustManager() {
+        final String hostKey = key;
+        return new X509TrustManager() {
                 @Override
                 public void checkClientTrusted(X509Certificate[] chain, String authType) {
                 }
@@ -139,8 +138,16 @@ public final class AndroidTlsPolicy implements TlsPolicy {
                 public X509Certificate[] getAcceptedIssuers() {
                     return new X509Certificate[0];
                 }
-            };
+        };
+    }
 
+    @Override
+    public SSLSocketFactory socketFactoryFor(String url) {
+        X509TrustManager trustManager = trustManagerFor(url);
+        if (trustManager == null) {
+            return null;
+        }
+        try {
             SSLContext sslContext = SSLContext.getInstance("TLS");
             sslContext.init(null, new TrustManager[]{trustManager}, new SecureRandom());
             return sslContext.getSocketFactory();
