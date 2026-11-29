@@ -118,7 +118,6 @@ final class SecureStore {
             String wrapped = store.getString(WRAPPED_SESSION, null);
             if (wrapped == null) {
                 cipher.init(Cipher.ENCRYPT_MODE, kek);
-                cipher.updateAAD(SESSION_AAD.getBytes(StandardCharsets.UTF_8));
                 return new SessionChallenge(cipher, null, true);
             }
             byte[] ivAndData = Base64.decode(wrapped, Base64.NO_WRAP);
@@ -130,7 +129,6 @@ final class SecureStore {
             byte[] data = new byte[ivAndData.length - iv.length];
             System.arraycopy(ivAndData, iv.length, data, 0, data.length);
             cipher.init(Cipher.DECRYPT_MODE, kek, new GCMParameterSpec(128, iv));
-            cipher.updateAAD(SESSION_AAD.getBytes(StandardCharsets.UTF_8));
             return new SessionChallenge(cipher, data, false);
         } catch (Exception e) {
             Log.e(TAG, "Could not prepare biometric session.", e);
@@ -150,6 +148,8 @@ final class SecureStore {
             if (store == null) {
                 return false;
             }
+            authenticatedCipher.updateAAD(
+                    SESSION_AAD.getBytes(StandardCharsets.UTF_8));
             if (challenge.create) {
                 KeyGenerator generator = KeyGenerator.getInstance("AES");
                 generator.init(256);
