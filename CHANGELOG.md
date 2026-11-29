@@ -1,3 +1,27 @@
+## 2.5.0
+
+- **Verrouillage biométrique**
+  - verrouillage au démarrage, à la sortie de `MainActivity` et après
+    60 secondes en arrière-plan ;
+  - `BiometricPrompt` avec biométrie forte ;
+  - écran de verrouillage non contournable par le bouton retour.
+- **Clé de session**
+  - une KEK Keystore liée à l'authentification protège une clé de session ;
+  - la clé de session est effacée au verrouillage ;
+  - migration des credentials existants.
+- **Robustesse**
+  - callbacks UI asynchrones protégés après destruction ;
+  - sécurité Wi-Fi : multi-BSSID, refus du fail-open, SSID inconnu bloqué ;
+  - `ACCESS_LOCAL_NETWORK` sur Android 37+ ;
+  - logs copiés expurgés.
+- **Qualité**
+  - Java 17, AGP 9.5.3, OkHttp 5.5.1 ;
+  - couverture unitaire JaCoCo : **21,85 %** ;
+  - `rootProject.name` aligné sur `meross_local_pairer`.
+- **Validation**
+  - appairage Wi-Fi et Bluetooth LE validés sur appareil réel ;
+  - sortie/reouverture avec empreinte validée.
+
 ## 2.4.1
 
 - **Sécurité Wi-Fi**
