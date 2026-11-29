@@ -72,6 +72,12 @@ android {
     }
     testOptions {
         unitTests.includeAndroidResources = true
+        unitTests.all {
+            jacoco {
+                includeNoLocationClasses = true
+                excludes = ["jdk.internal.*"]
+            }
+        }
     }
 
 }
@@ -83,7 +89,7 @@ jacoco {
 def jacocoClasses = fileTree(
         "$buildDir/intermediates/javac/debug/compileDebugJavaWithJavac/classes") {
     exclude "**/R.class", "**/R\$*.class", "**/BuildConfig.*",
-            "**/Manifest*.*", "**/*Test*.*"
+            "**/Manifest*.*", "**/*Test*.*", "**/databinding/**"
 }
 
 tasks.register("jacocoTestReport", JacocoReport) {
@@ -109,7 +115,7 @@ tasks.register("jacocoTestCoverageVerification", JacocoCoverageVerification) {
             limit {
                 counter = "LINE"
                 value = "COVEREDRATIO"
-                minimum = 0.02
+                minimum = 0.12
             }
         }
     }
