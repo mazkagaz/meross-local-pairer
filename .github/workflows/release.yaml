@@ -13,6 +13,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Verify release metadata
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Release tag must point to a commit on main."
+            exit 1
+          fi
+          if ! grep -Eq "^[[:space:]]*versionName "${VERSION}"$" app/build.gradle; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match versionName in app/build.gradle."
+            exit 1
+          fi
+          if ! grep -Eq "^[[:space:]]*versionCode [1-9][0-9]*$" app/build.gradle; then
+            echo "::error::Invalid versionCode in app/build.gradle."
+            exit 1
+          fi
 
       - uses: ./.github/actions/setup-android
 

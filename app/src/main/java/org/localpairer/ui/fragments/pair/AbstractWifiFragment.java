@@ -91,6 +91,13 @@ public abstract class AbstractWifiFragment extends Fragment {
                     Manifest.permission.ACCESS_FINE_LOCATION,
                     Manifest.permission.CHANGE_WIFI_STATE,
                     Manifest.permission.CHANGE_NETWORK_STATE};
+        } else if (android.os.Build.VERSION.SDK_INT >= 37) {
+            WIFI_PERMS = new String[]{
+                    Manifest.permission.NEARBY_WIFI_DEVICES,
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_LOCAL_NETWORK,
+                    Manifest.permission.CHANGE_WIFI_STATE,
+                    Manifest.permission.CHANGE_NETWORK_STATE};
         } else {
             WIFI_PERMS = new String[]{
                     Manifest.permission.NEARBY_WIFI_DEVICES,
@@ -118,6 +125,7 @@ public abstract class AbstractWifiFragment extends Fragment {
     @Override
     public void onDestroy() {
         super.onDestroy();
+        mTimer.cancel();
     }
 
     @Override

@@ -108,7 +108,18 @@ public class ScanDevicesFragment extends Fragment {
         if (savedInstanceState != null)
             tokens = savedInstanceState.getLong(STATE_N_TOKENS);
         scanBucket.refill(tokens);
-        if (android.os.Build.VERSION.SDK_INT >= 33) {
+        if (android.os.Build.VERSION.SDK_INT >= 37) {
+            REQUIRED_PERMISSIONS = new String[] {
+                    NEARBY_WIFI_DEVICES,
+                    ACCESS_FINE_LOCATION,
+                    ACCESS_COARSE_LOCATION,
+                    CHANGE_WIFI_STATE,
+                    CHANGE_NETWORK_STATE,
+                    android.Manifest.permission.BLUETOOTH_SCAN,
+                    android.Manifest.permission.BLUETOOTH_CONNECT,
+                    android.Manifest.permission.ACCESS_LOCAL_NETWORK
+            };
+        } else if (android.os.Build.VERSION.SDK_INT >= 33) {
             REQUIRED_PERMISSIONS = new String[] {
                     NEARBY_WIFI_DEVICES,
                     ACCESS_FINE_LOCATION,

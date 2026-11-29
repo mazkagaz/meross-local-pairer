@@ -55,10 +55,24 @@ public final class PairingLog {
                 .append(" - pairing log\n");
         synchronized (LINES) {
             for (String line : LINES) {
-                builder.append(line).append('\n');
+                builder.append(redact(line)).append('\n');
             }
         }
         return builder.toString();
+    }
+
+    /** Remove identifiers before the log is copied off the device. */
+    static String redact(String line) {
+        if (line == null) {
+            return "";
+        }
+        return line
+                .replaceAll("(?i)(ssid=)[^ ]+", "$1<redacted>")
+                .replaceAll("(?i)(bssid=)[^ ]+", "$1<redacted>")
+                .replaceAll("(?i)(mac=)[^ ]+", "$1<redacted>")
+                .replaceAll("(?i)(uuid=)[^ ]+", "$1<redacted>")
+                .replaceAll("(?i)([0-9a-f]{2}:){5}[0-9a-f]{2}", "<mac>")
+                .replaceAll("(?i)\\b[0-9a-f]{24,}\\b", "<id>");
     }
 
     public static void clear() {
