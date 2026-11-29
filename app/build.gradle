@@ -1,4 +1,8 @@
 apply plugin: 'com.android.application'
+apply plugin: 'jacoco'
+
+import org.gradle.testing.jacoco.tasks.JacocoReport
+import org.gradle.testing.jacoco.tasks.JacocoCoverageVerification
 
 def fdroidBuild = project.hasProperty('fdroidBuild') &&
         project.property('fdroidBuild').toString().toBoolean()
@@ -70,6 +74,45 @@ android {
         unitTests.includeAndroidResources = true
     }
 
+}
+
+jacoco {
+    toolVersion = "0.8.13"
+}
+
+def jacocoClasses = fileTree(
+        "$buildDir/intermediates/javac/debug/compileDebugJavaWithJavac/classes") {
+    exclude "**/R.class", "**/R\$*.class", "**/BuildConfig.*",
+            "**/Manifest*.*", "**/*Test*.*"
+}
+
+tasks.register("jacocoTestReport", JacocoReport) {
+    dependsOn "testDebugUnitTest"
+    reports {
+        xml.required = true
+        html.required = true
+    }
+    classDirectories.setFrom(jacocoClasses)
+    sourceDirectories.setFrom(files("src/main/java"))
+    executionData.setFrom(fileTree("$buildDir/jacoco/testDebugUnitTest.exec"))
+}
+
+tasks.register("jacocoTestCoverageVerification", JacocoCoverageVerification) {
+    dependsOn "testDebugUnitTest"
+    classDirectories.setFrom(jacocoClasses)
+    sourceDirectories.setFrom(files("src/main/java"))
+    executionData.setFrom(fileTree("$buildDir/jacoco/testDebugUnitTest.exec"))
+    violationRules {
+        rule {
+            // Baseline only: fail if coverage drops below the current floor.
+            // Raise this value as the UI and storage tests grow.
+            limit {
+                counter = "LINE"
+                value = "COVEREDRATIO"
+                minimum = 0.02
+            }
+        }
+    }
 }
 
 dependencies {
