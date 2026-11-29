@@ -29,8 +29,7 @@ public class SplashActivity extends AppCompatActivity {
         setContentView(R.layout.activity_splash);
 
         if (AndroidPreferencesManager.isDisclaimerAccepted(this)) {
-            startActivity(new Intent(this, MainActivity.class));
-            finish();
+            openMain();
             return;
         }
 
@@ -48,8 +47,7 @@ public class SplashActivity extends AppCompatActivity {
                 if (neverAskAgain.isChecked()) {
                     AndroidPreferencesManager.setDisclaimerAccepted(SplashActivity.this, true);
                 }
-                startActivity(new Intent(SplashActivity.this, MainActivity.class));
-                finish();
+                openMain();
             }
         });
         MaterialButton quitButton = findViewById(R.id.quitButton);
@@ -61,6 +59,13 @@ public class SplashActivity extends AppCompatActivity {
         });
 
         hideSystemUI();
+    }
+
+    private void openMain() {
+        BiometricLock.ensureUnlocked(this, () -> {
+            startActivity(new Intent(SplashActivity.this, MainActivity.class));
+            finish();
+        });
     }
 
     @Override
