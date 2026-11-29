@@ -24,7 +24,7 @@ jobs:
             echo "::error::Release tag must point to a commit on main."
             exit 1
           fi
-          if ! grep -Eq "^[[:space:]]*versionName "${VERSION}"$" app/build.gradle; then
+          if ! grep -Eq "^[[:space:]]*versionName \"${VERSION}\"$" app/build.gradle; then
             echo "::error::Tag $GITHUB_REF_NAME does not match versionName in app/build.gradle."
             exit 1
           fi
