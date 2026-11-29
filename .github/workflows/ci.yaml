@@ -82,10 +82,24 @@ jobs:
           fi
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read the app version
+        run: |
+          VERSION=$(grep -E '^[[:space:]]*versionName ' app/build.gradle | head -1 | awk '{print $2}' | tr -d '"')
+          CODE=$(grep -E '^[[:space:]]*versionCode ' app/build.gradle | head -1 | awk '{print $2}')
+          test -n "$VERSION"
+          test "$CODE" -gt 0
+          echo "version=$VERSION code=$CODE" >> "$GITHUB_STEP_SUMMARY"
+
   build:
     name: Build
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: (github.event_name == 'pull_request' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -162,7 +176,7 @@ jobs:
   android-smoke:
     name: Android smoke
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: (github.event_name == 'pull_request' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -191,6 +205,7 @@ jobs:
 
   feature-tests:
     name: Feature tests
+    if: github.event_name == 'pull_request' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -216,7 +231,7 @@ jobs:
 
   gate:
     name: CI
-    needs: [changes, build, docs, workflow, meta, android-smoke, feature-tests]
+    needs: [changes, version, build, docs, workflow, meta, android-smoke, feature-tests]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -224,6 +239,7 @@ jobs:
         run: |
           for result in \
             "${{ needs.changes.result }}" \
+            "${{ needs.version.result }}" \
             "${{ needs.build.result }}" \
             "${{ needs.docs.result }}" \
             "${{ needs.workflow.result }}" \
@@ -236,7 +252,8 @@ jobs:
             esac
           done
 
-          if [ "${{ needs.build.result }}" = "skipped" ] && \
+          if [ "${{ needs.version.result }}" = "skipped" ] && \
+             [ "${{ needs.build.result }}" = "skipped" ] && \
              [ "${{ needs.docs.result }}" = "skipped" ] && \
              [ "${{ needs.workflow.result }}" = "skipped" ] && \
              [ "${{ needs.meta.result }}" = "skipped" ]; then
@@ -250,6 +267,7 @@ jobs:
             echo "| Job | Result |"
             echo "|---|---|"
             echo "| changes | ${{ needs.changes.result }} |"
+            echo "| version | ${{ needs.version.result }} |"
             echo "| build | ${{ needs.build.result }} |"
             echo "| docs | ${{ needs.docs.result }} |"
             echo "| workflow | ${{ needs.workflow.result }} |"
