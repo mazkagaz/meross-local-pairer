@@ -131,6 +131,14 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        if (BiometricLock.isLocked(this)) {
+            startActivity(new Intent(this, LockActivity.class));
+        }
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         IntentFilter filter = new IntentFilter(NETWORK_STATE_CHANGED_ACTION);
