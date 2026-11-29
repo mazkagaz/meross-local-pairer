@@ -14,9 +14,6 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
-import org.localpairer.model.HttpClientManager;
-import org.localpairer.merosslib.MerossHttpClient;
-import org.localpairer.merosslib.model.http.ApiCredentials;
 import com.google.android.material.button.MaterialButton;
 
 @SuppressLint("CustomSplashScreen")
@@ -72,15 +69,6 @@ public class SplashActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         hideSystemUI();
-        init();
-    }
-
-    private void init() {
-        // Load credentials
-        HttpClientManager instance = HttpClientManager.getInstance();
-        ApiCredentials creds = AndroidPreferencesManager.loadHttpCredentials(this);
-        if (creds != null)
-            instance.loadFromCredentials(creds);
     }
 
     private void hideSystemUI() {
