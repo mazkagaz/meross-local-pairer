@@ -1,3 +1,20 @@
+## 2.4.0
+
+- **Modernisation**
+  - compilation de l'application et de `merosslib` en **Java 17** ;
+  - AGP **9.5.1 → 9.5.3** ;
+  - migration d'OkHttp **2.7.5 → 5.5.1** ;
+  - conservation du pinning TLS et du `TlsPolicy` avec le `X509TrustManager`
+    requis par OkHttp 5.
+- **Validation**
+  - appairage Wi-Fi classique validé sur appareil réel ;
+  - appairage Bluetooth LE validé sur appareil réel ;
+  - installation de l'APK signé avec conservation des données.
+- **Tests**
+  - tests HTTP unitaires et test instrumenté HTTPS avec certificat épinglé ;
+  - tests de lancement et de stockage conservés.
+- Aucun changement de protocole, de profil ou de broker.
+
 ## 2.3.0
 
 - **Sécurité de l’appairage**
