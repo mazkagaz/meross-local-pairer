@@ -184,9 +184,34 @@ jobs:
           path: app/build/reports/androidTests/connected
           if-no-files-found: ignore
 
+  feature-tests:
+    name: Feature tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Test the feature-test gate
+        run: python3 tools/test_check_feature_tests.py
+      - name: Check feature test coverage for this pull request
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          EXCEPTION: ${{ contains(github.event.pull_request.labels.*.name, 'test-gate:exception') }}
+        run: |
+          args=(--base "$BASE_SHA")
+          if [[ "$EXCEPTION" == "true" ]]; then
+            args+=(--exception "label test-gate:exception")
+          fi
+          python3 tools/check_feature_tests.py "${args[@]}"
+
   gate:
     name: CI
-    needs: [changes, build, docs, workflow, meta, android-smoke]
+    needs: [changes, build, docs, workflow, meta, android-smoke, feature-tests]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -198,7 +223,8 @@ jobs:
             "${{ needs.docs.result }}" \
             "${{ needs.workflow.result }}" \
             "${{ needs.meta.result }}" \
-            "${{ needs.android-smoke.result }}"; do
+            "${{ needs.android-smoke.result }}" \
+            "${{ needs.feature-tests.result }}"; do
             case "$result" in
               success|skipped) ;;
               *) echo "CI job result: $result" >&2; exit 1 ;;
@@ -223,4 +249,6 @@ jobs:
             echo "| docs | ${{ needs.docs.result }} |"
             echo "| workflow | ${{ needs.workflow.result }} |"
             echo "| meta | ${{ needs.meta.result }} |"
+            echo "| android-smoke | ${{ needs.android-smoke.result }} |"
+            echo "| feature-tests | ${{ needs.feature-tests.result }} |"
           } >> "$GITHUB_STEP_SUMMARY"
