@@ -12,11 +12,11 @@ import org.localpairer.merosslib.model.http.exceptions.HttpApiMissingMFAExceptio
 import org.localpairer.merosslib.model.http.exceptions.HttpApiTokenException;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import com.squareup.okhttp.MediaType;
-import com.squareup.okhttp.OkHttpClient;
-import com.squareup.okhttp.Request;
-import com.squareup.okhttp.RequestBody;
-import com.squareup.okhttp.Response;
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
 
 import org.apache.commons.codec.binary.Base64;
 import org.jetbrains.annotations.Nullable;
@@ -38,6 +38,7 @@ import java.util.logging.Logger;
 import javax.net.SocketFactory;
 import javax.net.ssl.HostnameVerifier;
 import javax.net.ssl.SSLSocketFactory;
+import javax.net.ssl.X509TrustManager;
 
 import lombok.NonNull;
 import lombok.SneakyThrows;
@@ -57,14 +58,17 @@ public class MerossHttpClient implements Serializable {
 
     // Class attributes
     private ApiCredentials mCredentials;
+    private OkHttpClient.Builder mClientBuilder;
     private OkHttpClient mClient;
     private static volatile TlsPolicy tlsPolicy;
 
     public MerossHttpClient() {
-        this(null, new OkHttpClient());
+        this(null, new OkHttpClient.Builder());
     }
+
     public void setSocketFactory(SocketFactory socketFactory) {
-        mClient.setSocketFactory(socketFactory);
+        mClientBuilder.socketFactory(socketFactory);
+        mClient = mClientBuilder.build();
     }
 
     /**
@@ -81,23 +85,27 @@ public class MerossHttpClient implements Serializable {
             return;
         }
         SSLSocketFactory socketFactory = policy.socketFactoryFor(url);
+        X509TrustManager trustManager = policy.trustManagerFor(url);
         HostnameVerifier hostnameVerifier = policy.hostnameVerifierFor(url);
-        if (socketFactory != null) {
-            mClient.setSslSocketFactory(socketFactory);
+        if (socketFactory != null && trustManager != null) {
+            mClientBuilder.sslSocketFactory(socketFactory, trustManager);
         }
         if (hostnameVerifier != null) {
-            mClient.setHostnameVerifier(hostnameVerifier);
+            mClientBuilder.hostnameVerifier(hostnameVerifier);
         }
-    }
-    public MerossHttpClient(ApiCredentials creds) {
-        this(creds, new OkHttpClient());
+        mClient = mClientBuilder.build();
     }
 
-    private MerossHttpClient(ApiCredentials creds, OkHttpClient client) {
+    public MerossHttpClient(ApiCredentials creds) {
+        this(creds, new OkHttpClient.Builder());
+    }
+
+    private MerossHttpClient(ApiCredentials creds, OkHttpClient.Builder builder) {
         this.mCredentials = creds;
-        this.mClient = client;
-        this.mClient.setConnectTimeout(10, TimeUnit.SECONDS);
-        this.mClient.setReadTimeout(10, TimeUnit.SECONDS);
+        this.mClientBuilder = builder
+                .connectTimeout(10, TimeUnit.SECONDS)
+                .readTimeout(10, TimeUnit.SECONDS);
+        this.mClient = this.mClientBuilder.build();
     }
 
     @SneakyThrows(UnsupportedEncodingException.class)
@@ -220,12 +228,12 @@ public class MerossHttpClient implements Serializable {
                 .addHeader("AppVersion", "1.3.0")
                 .addHeader("AppLanguage", "EN")
                 .addHeader("User-Agent", "okhttp/3.6.0")
-                .post(RequestBody.create(MediaType.parse("application/json; charset=utf-8"), requestData.getBytes("utf8")))
+                .post(RequestBody.create(requestData, MediaType.get("application/json; charset=utf-8")))
                 .build();
 
         Response response = mClient.newCall(request).execute();
         String strdata = response.body().string();
-        l.fine("HTTP " + request.method().toString() + " " + request.urlString()
+        l.fine("HTTP " + request.method().toString() + " " + request.url().toString()
                 + " -> " + response.code());
         if (response.code() != 200) {
             l.severe("Bad HTTP Response code: " + response.code());

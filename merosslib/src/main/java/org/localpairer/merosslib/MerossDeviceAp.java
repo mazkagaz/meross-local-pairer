@@ -13,11 +13,11 @@ import org.localpairer.merosslib.model.protocol.MessageSetConfigWifiResponse;
 import org.localpairer.merosslib.model.protocol.Method;
 import org.localpairer.merosslib.model.protocol.payloads.GetConfigWifiListEntry;
 import com.google.gson.Gson;
-import com.squareup.okhttp.MediaType;
-import com.squareup.okhttp.OkHttpClient;
-import com.squareup.okhttp.Request;
-import com.squareup.okhttp.RequestBody;
-import com.squareup.okhttp.Response;
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
 
 import java.io.IOException;
 import java.io.Serializable;
@@ -34,11 +34,13 @@ public class MerossDeviceAp implements Serializable {
     private String ip;
     @Getter
     private String cloudKey;
+    private OkHttpClient.Builder clientBuilder;
     private OkHttpClient client;
     private Gson g = Utils.getGson();
 
     public void setSocketFactory(SocketFactory factory) {
-        client.setSocketFactory(factory);
+        clientBuilder.socketFactory(factory);
+        client = clientBuilder.build();
     }
 
     public void setIp(String ip) {
@@ -52,9 +54,10 @@ public class MerossDeviceAp implements Serializable {
     public MerossDeviceAp(String ip, String cloudKey) {
         this.ip = ip;
         this.cloudKey = cloudKey;
-        this.client = new OkHttpClient();
-        this.client.setConnectTimeout(40, TimeUnit.SECONDS);
-        this.client.setReadTimeout(40, TimeUnit.SECONDS);
+        this.clientBuilder = new OkHttpClient.Builder()
+                .connectTimeout(40, TimeUnit.SECONDS)
+                .readTimeout(40, TimeUnit.SECONDS);
+        this.client = this.clientBuilder.build();
     }
 
     public MerossDeviceAp() {
@@ -87,7 +90,7 @@ public class MerossDeviceAp implements Serializable {
         Request request = new Request.Builder()
                 .url("http://" + ip + "/config")
                 .addHeader("Content-Type", "application/json")
-                .post(RequestBody.create(MediaType.parse("application/json; charset=utf-8"), g.toJson(message).getBytes("utf8")))
+                .post(RequestBody.create(g.toJson(message), MediaType.get("application/json; charset=utf-8")))
                 .build();
         Response response = client.newCall(request).execute();
 
