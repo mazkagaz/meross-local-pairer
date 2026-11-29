@@ -33,6 +33,7 @@ import org.localpairer.AllowedWifiNetworks;
 import org.localpairer.AndroidPreferencesManager;
 import org.localpairer.AndroidTlsPolicy;
 import org.localpairer.AndroidUtils;
+import org.localpairer.UiLifecycle;
 import org.localpairer.BrokerEndpoint;
 import org.localpairer.Constants;
 import org.localpairer.MainActivity;
@@ -272,16 +273,25 @@ public class AccountFragment extends Fragment {
                             @Override
                             public void onSuccess(Void result) {
                                 mainActivityViewModel.setCredentials(null);
-                                AndroidPreferencesManager.removeHttpCredentials(requireContext());
-                                dialog.dismiss();
+                                if (isAdded()) {
+                                    AndroidPreferencesManager.removeHttpCredentials(requireContext());
+                                }
+                                UiLifecycle.runOnUi(AccountFragment.this, dialog::dismiss);
                             }
 
                             @Override
                             public void onFailure(Exception ex) {
-                                Toast.makeText(requireContext(),"An error occurred while logging out: " + ex.getMessage(), Toast.LENGTH_SHORT).show();
-                                AndroidPreferencesManager.removeHttpCredentials(requireContext());
+                                if (isAdded()) {
+                                    AndroidPreferencesManager.removeHttpCredentials(requireContext());
+                                }
                                 mainActivityViewModel.setCredentials(null);
-                                dialog.dismiss();
+                                UiLifecycle.runOnUi(AccountFragment.this, () -> {
+                                    Toast.makeText(requireContext(),
+                                            "An error occurred while logging out: "
+                                                    + ex.getMessage(),
+                                            Toast.LENGTH_SHORT).show();
+                                    dialog.dismiss();
+                                });
                             }
                         });
                     }
