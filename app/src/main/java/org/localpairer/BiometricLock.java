@@ -11,6 +11,8 @@ import androidx.fragment.app.FragmentActivity;
 
 import java.util.concurrent.Executor;
 
+import javax.crypto.Cipher;
+
 /**
  * App-level biometric gate. The Keystore remains the storage protection; this
  * gate prevents the UI and the stored secrets from being used while the app is
@@ -19,8 +21,7 @@ import java.util.concurrent.Executor;
 public final class BiometricLock {
     private static final long BACKGROUND_TIMEOUT_MS = 60_000L;
     private static final int AUTHENTICATORS =
-            BiometricManager.Authenticators.BIOMETRIC_WEAK
-                    | BiometricManager.Authenticators.DEVICE_CREDENTIAL;
+            BiometricManager.Authenticators.BIOMETRIC_STRONG;
 
     private static volatile boolean locked = true;
     private static volatile long backgroundAt;
@@ -30,6 +31,7 @@ public final class BiometricLock {
     }
 
     static void resetForProcess(Context context) {
+        SecureStore.lockSession();
         locked = isAvailable(context);
         backgroundAt = 0;
         startedActivities = 0;
@@ -66,6 +68,7 @@ public final class BiometricLock {
     }
 
     static void lock() {
+        SecureStore.lockSession();
         locked = true;
     }
 
@@ -78,10 +81,25 @@ public final class BiometricLock {
         return locked;
     }
 
+    static void resetForProcessForTest() {
+        locked = true;
+        backgroundAt = 0;
+        startedActivities = 0;
+    }
+
     public static void ensureUnlocked(FragmentActivity activity, Runnable onUnlocked) {
         if (!isLocked(activity)) {
             unlock();
             onUnlocked.run();
+            return;
+        }
+        SecureStore.SessionChallenge challenge = SecureStore.prepareAuthentication(activity);
+        if (challenge == null) {
+            Toast.makeText(activity,
+                    "Unable to prepare the secure session.", Toast.LENGTH_LONG).show();
+            if (activity instanceof LockActivity) {
+                activity.finishAffinity();
+            }
             return;
         }
         Executor executor = ContextCompat.getMainExecutor(activity);
@@ -90,6 +108,16 @@ public final class BiometricLock {
                     @Override
                     public void onAuthenticationSucceeded(
                             BiometricPrompt.AuthenticationResult result) {
+                        Cipher cipher = result.getCryptoObject() == null
+                                ? challenge.cipher
+                                : result.getCryptoObject().getCipher();
+                        if (!SecureStore.completeAuthentication(
+                                activity, challenge, cipher)) {
+                            Toast.makeText(activity,
+                                    "Unable to open the secure session.",
+                                    Toast.LENGTH_LONG).show();
+                            return;
+                        }
                         unlock();
                         onUnlocked.run();
                     }
@@ -108,7 +136,9 @@ public final class BiometricLock {
                 .setTitle("Unlock Meross Local Pairer")
                 .setSubtitle("Confirm your identity to access broker credentials")
                 .setAllowedAuthenticators(AUTHENTICATORS)
+                .setNegativeButtonText("Cancel")
                 .build();
-        prompt.authenticate(info);
+        prompt.authenticate(info,
+                new BiometricPrompt.CryptoObject(challenge.cipher));
     }
 }
