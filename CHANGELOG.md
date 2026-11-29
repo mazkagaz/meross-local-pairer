@@ -1,3 +1,24 @@
+## 2.4.1
+
+- **Sécurité Wi-Fi**
+  - plusieurs BSSID peuvent être validés pour un même SSID, y compris en mesh ;
+  - une entrée limitée à un BSSID est refusée quand Android masque le BSSID
+    courant ;
+  - un SSID inconnu est bloqué au lieu de laisser passer le trafic.
+- **Permissions**
+  - `ACCESS_LOCAL_NETWORK` demandée pour le scan et la connexion Wi-Fi sur
+    Android 37+.
+- **Cycle de vie**
+  - timers mDNS et Wi-Fi annulés à la destruction ;
+  - callbacks UI protégés lorsque la vue n'existe plus.
+- **Diagnostics**
+  - SSID, BSSID, MAC, UUID et identifiants longs masqués dans les logs copiés.
+- **Release**
+  - le tag doit pointer sur `main` et correspondre au `versionName`.
+- **Tests**
+  - stockage multi-BSSID, refus fail-open, redaction des logs et test instrumenté
+    mesh.
+
 ## 2.4.0
 
 - **Modernisation**
