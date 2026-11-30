@@ -14,14 +14,14 @@ public class PairingLogTest {
     @Test
     public void copiedLogRedactsNetworkIdentifiers() {
         String line = "wifi selected ssid=Home bssid=AA:BB:CC:DD:EE:01 "
-                + "uuid=20072954362882251h5448e1e927d636";
+                + "uuid=mss110test00000000000000000000h2";
 
         String redacted = PairingLog.redact(line);
 
         assertTrue(redacted.contains("ssid=<redacted>"));
         assertFalse(redacted.contains("Home"));
         assertFalse(redacted.contains("AA:BB:CC:DD:EE:01"));
-        assertFalse(redacted.contains("20072954362882251h5448e1e927d636"));
+        assertFalse(redacted.contains("mss110test00000000000000000000h2"));
     }
 
     @Test
