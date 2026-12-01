@@ -40,11 +40,11 @@ Appareil Meross ──MQTT/TLS──> add-on Meross Local Broker ──API/MQTT�
 
 ## Compatibilité des versions
 
-| Brique | Version minimale | Remarques |
+| Brique | Version actuelle | Remarques |
 |---|---|---|
 | Meross Local Pairer | 2.5.0 | HTTPS 2004 uniquement |
-| Meross Local Broker | 1.2.1 | minimum ; 1.4.8 recommandé pour le profil MRS100 `2026.11.4` |
-| Meross Local Cloud | 3.0.0-beta.3 | minimum ; 3.2.2 recommandée |
+| Meross Local Broker | 1.7.16 | minimum 1.2.1 ; 1.4.8+ pour le profil MRS100 `2026.11.4` |
+| Meross Local Cloud | 4.0.9 | minimum 3.0.0-beta.3 pour un Unbind immédiat |
 
 ## Télécharger l'application
 

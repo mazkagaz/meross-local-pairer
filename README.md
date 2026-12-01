@@ -38,11 +38,11 @@ Meross device ──MQTT/TLS──> Meross Local Broker add-on ──API/MQTT─
 
 ## Version compatibility
 
-| Component | Minimum version | Notes |
+| Component | Current version | Notes |
 | --- | --- | --- |
 | Meross Local Pairer | 2.5.0 | HTTPS 2004 only |
-| Meross Local Broker | 1.2.1 | minimum; 1.4.8 recommended for the MRS100 `2026.11.4` profile |
-| Meross Local Cloud | 3.0.0-beta.3 | minimum; 3.2.2 recommended |
+| Meross Local Broker | 1.7.16 | minimum 1.2.1; 1.4.8+ for the MRS100 `2026.11.4` profile |
+| Meross Local Cloud | 4.0.9 | minimum 3.0.0-beta.3 for immediate Unbind |
 
 ## Downloading the app
 
