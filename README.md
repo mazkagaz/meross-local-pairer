@@ -15,11 +15,14 @@ newer**, the app connects over **HTTPS 2004** only. An F-Droid recipe is
 prepared (`fdroid/org.localpairer.yml`); the app will only appear in F-Droid
 after the merge request in `fdroiddata` is accepted.
 
-The MRS100 is the test reference; the app must remain compatible with the other
-Meross devices supported by the local pairer and by the broker catalog
-families. **All families need testers on real hardware**: open an issue with
-the model, firmware and the functions that work or fail. Requests for specific
-device families are welcome.
+## Supported pairing flows
+
+The pairer is model-agnostic: classic Wi-Fi AP pairing and Bluetooth LE
+`MRBL_…` pairing are supported and validated on real hardware, with the MRS100
+as the reference device. Device profiles and entities are handled by the broker
+and integration catalogs; see the
+[supported-device matrix](https://github.com/mazkagaz/meross-local-broker/blob/main/docs/SUPPORT.md).
+The MRS100 is not the only supported device.
 
 ## The three building blocks
 
