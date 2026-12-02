@@ -29,6 +29,18 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 | BLE lifecycle hardening | done | Callback/lifecycle cleanup and reconnection | Covered by Android tests |
 | F-Droid distribution | deferred | Resubmit the pairer recipe after 2027-02-15 with the latest-only recipe | Previous MR closed |
 | Device-family validation | in-progress | MRS100 is the reference; other families need testers | Open an issue with model/firmware |
+| Test suite review | done | Complete audit of unit, functional, E2E and CI gates | [Report](https://github.com/mazkagaz/meross-local-broker/blob/main/docs/testing/TEST-REVIEW.md) |
+
+## Test review actions
+
+| ID | Priority | Status | Scope | Validation / notes |
+|---|---|---|---|---|
+| T-P1 | P0 | planned | Raise the JaCoCo floor progressively | Current 21.9 % lines / 15.7 % branches |
+| T-P2 | P0 | planned | Strengthen the feature-test gate | Path-only gate; no coverage or module link |
+| T-P3 | P1 | planned | Cover pairing, BLE, TLS and secure storage | UI, storage and BLE error paths are under-covered |
+| T-P4 | P1 | planned | Define a real-device validation matrix | Instrumented tests run on an emulator only |
+| T-P5 | P1 | planned | Run tests after merge on `main`, or add a merge queue | Build and emulator jobs run on PR/schedule only |
+| T-P6 | P2 | planned | Document emulator limits and brittle tests | Real-device pairing remains manual |
 
 ## Rules
 
