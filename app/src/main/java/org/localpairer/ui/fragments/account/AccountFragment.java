@@ -34,6 +34,7 @@ import org.localpairer.AndroidPreferencesManager;
 import org.localpairer.AndroidTlsPolicy;
 import org.localpairer.AndroidUtils;
 import org.localpairer.UiLifecycle;
+import org.localpairer.BuildConfig;
 import org.localpairer.BrokerEndpoint;
 import org.localpairer.Constants;
 import org.localpairer.MainActivity;
@@ -320,13 +321,18 @@ public class AccountFragment extends Fragment {
                 return;
             }
             AndroidTlsPolicy.clearPin(requireContext(), stored.getApiServer());
-            PairingLog.log("tls", "cleared pinned certificate for " + stored.getApiServer());
+            PairingLog.event("tls", "cleared pinned certificate")
+                    .sensitive("url", PairingLog.SensitiveKind.URL, stored.getApiServer())
+                    .log();
             refreshTlsPinSummary();
             Toast.makeText(requireContext(), "Pinned certificate cleared.",
                     Toast.LENGTH_SHORT).show();
         });
 
         pairingDebugSwitch.setChecked(AndroidPreferencesManager.isPairingDebugEnabled(requireContext()));
+        if (BuildConfig.RAW_PAIRING_LOGS) {
+            pairingDebugSwitch.setText(R.string.action_enable_pairing_logs_dev);
+        }
         PairingLog.setEnabled(pairingDebugSwitch.isChecked());
         pairingDebugSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             AndroidPreferencesManager.setPairingDebugEnabled(requireContext(), isChecked);
@@ -485,7 +491,10 @@ public class AccountFragment extends Fragment {
         }
         AllowedWifiNetworks.add(requireContext(), current.ssid, current.bssid);
         AndroidPreferencesManager.clearWifiDeclined(requireContext(), current.ssid);
-        PairingLog.log("network", "allowed current " + current.ssid + "/" + current.bssid);
+        PairingLog.event("network", "allowed current")
+                .sensitive("ssid", PairingLog.SensitiveKind.SSID, current.ssid)
+                .sensitive("bssid", PairingLog.SensitiveKind.BSSID, current.bssid)
+                .log();
         refreshAllowedWifiSummary(summary);
         Toast.makeText(requireContext(), "Allowed " + current.ssid, Toast.LENGTH_SHORT).show();
     }
@@ -507,7 +516,7 @@ public class AccountFragment extends Fragment {
         try {
             manager.startScan();
         } catch (Exception e) {
-            PairingLog.log("network", "scan unavailable: " + e.getMessage());
+            PairingLog.event("network", "scan unavailable").error(e).log();
         }
         // Give Android time to refresh the scan results before listing them.
         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {

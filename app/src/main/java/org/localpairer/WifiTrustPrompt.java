@@ -69,13 +69,19 @@ public final class WifiTrustPrompt {
                 .setPositiveButton("Trust", (dialog, which) -> {
                     AllowedWifiNetworks.add(activity, network.ssid, network.bssid);
                     AndroidPreferencesManager.clearWifiDeclined(activity, network.ssid);
-                    PairingLog.log("network", "trusted at startup " + network.ssid);
+                    PairingLog.event("network", "trusted at startup")
+                            .sensitive("ssid", PairingLog.SensitiveKind.SSID, network.ssid)
+                            .sensitive("bssid", PairingLog.SensitiveKind.BSSID, network.bssid)
+                            .log();
                     Toast.makeText(activity, "Trusted " + network.ssid + ".",
                             Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton("Not now", (dialog, which) -> {
                     AndroidPreferencesManager.markWifiDeclined(activity, network.ssid);
-                    PairingLog.log("network", "declined at startup " + network.ssid);
+                    PairingLog.event("network", "declined at startup")
+                            .sensitive("ssid", PairingLog.SensitiveKind.SSID, network.ssid)
+                            .sensitive("bssid", PairingLog.SensitiveKind.BSSID, network.bssid)
+                            .log();
                 })
                 .setOnCancelListener(dialog ->
                         AndroidPreferencesManager.markWifiDeclined(activity, network.ssid))

@@ -21,6 +21,8 @@ import android.os.Looper;
 import android.os.ParcelUuid;
 import android.util.Log;
 
+import org.localpairer.PairingLog;
+
 import org.json.JSONObject;
 
 import java.nio.charset.StandardCharsets;
@@ -263,7 +265,7 @@ public class MerossBleClient {
                 }
             }
         } catch (Exception e) {
-            Log.w(TAG, "BLE packet assembly failed", e);
+            PairingLog.logWarning(TAG, "BLE packet assembly failed", e);
             callback.onError("BLE packet assembly failed: " + e.getMessage());
         }
     }

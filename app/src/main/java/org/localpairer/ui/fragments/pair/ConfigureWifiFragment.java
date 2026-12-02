@@ -323,9 +323,12 @@ public class ConfigureWifiFragment extends AbstractWifiFragment {
             // Just store the current configuration and proceed to the next fragment
             pairActivityViewModel.setMerossWifiConfiguration(mSelectedWifi);
             trustSelectedWifi(mSelectedWifi);
-            PairingLog.log("wifi", "selected home wifi ssid="
-                    + mSelectedWifi.getScannedWifi().getSsid()
-                    + " bssid=" + mSelectedWifi.getScannedWifi().getBssid());
+            PairingLog.event("wifi", "selected home wifi")
+                    .sensitive("ssid", PairingLog.SensitiveKind.SSID,
+                            mSelectedWifi.getScannedWifi().getSsid())
+                    .sensitive("bssid", PairingLog.SensitiveKind.BSSID,
+                            mSelectedWifi.getScannedWifi().getBssid())
+                    .log();
 
             // Store the password, if required
             if (mSaveWifiPasswordCheckBox.isChecked()) {
@@ -390,7 +393,10 @@ public class ConfigureWifiFragment extends AbstractWifiFragment {
         AndroidPreferencesManager.clearWifiDeclined(requireContext(), ssid);
         AndroidPreferencesManager.storeLastDeviceWifi(
                 requireContext(), ssid, bssid);
-        PairingLog.log("network", "trusted pairing network " + ssid + "/" + bssid);
+        PairingLog.event("network", "trusted pairing network")
+                .sensitive("ssid", PairingLog.SensitiveKind.SSID, ssid)
+                .sensitive("bssid", PairingLog.SensitiveKind.BSSID, bssid)
+                .log();
     }
 
     private void notifyResolveCompleted(@Nullable final String hostname,
@@ -516,12 +522,16 @@ public class ConfigureWifiFragment extends AbstractWifiFragment {
 
         @Override
         public void onServiceFound(NsdServiceInfo service) {
-            Log.d(TAG, "Service discovery success" + service);
+            Log.d(TAG, "Service discovery success "
+                    + PairingLog.sanitizeText(String.valueOf(service)));
             mNsdManager.resolveService(service, mResolveListener);
         }
 
         @Override
         public void onStartDiscoveryFailed(String serviceType, int errorCode) {
+            PairingLog.event("broker", "mDNS discovery failed")
+                    .field("errorCode", errorCode)
+                    .log();
             Log.e(TAG, "Discovery failed: Error code:" + errorCode);
             configureUi(true,  VALIDATE_AND_PROCEED, "Discovery failed");
             mNsdManager.stopServiceDiscovery(this);
@@ -529,6 +539,9 @@ public class ConfigureWifiFragment extends AbstractWifiFragment {
 
         @Override
         public void onStopDiscoveryFailed(String serviceType, int errorCode) {
+            PairingLog.event("broker", "mDNS stop discovery failed")
+                    .field("errorCode", errorCode)
+                    .log();
             Log.e(TAG, "Discovery failed: Error code:" + errorCode);
             mNsdManager.stopServiceDiscovery(this);
         }
@@ -551,24 +564,36 @@ public class ConfigureWifiFragment extends AbstractWifiFragment {
     private final NsdManager.ResolveListener mResolveListener = new NsdManager.ResolveListener() {
         @Override
         public void onResolveFailed(NsdServiceInfo serviceInfo, int errorCode) {
-
+            PairingLog.event("broker", "mDNS resolve failed")
+                    .field("errorCode", errorCode)
+                    .field("serviceType", serviceInfo == null
+                            ? "" : serviceInfo.getServiceType())
+                    .log();
             Log.e(TAG, "Resolve failed" + errorCode);
             mResolveInProgress = false;
             configureUi(false, VALIDATE_AND_PROCEED, "mDNSResolve failed");
         }
         @Override
         public void onServiceResolved(final NsdServiceInfo serviceInfo) {
-            Log.e(TAG, "Resolve Succeeded. " + serviceInfo);
+            Log.e(TAG, "Resolve Succeeded. "
+                    + PairingLog.sanitizeText(String.valueOf(serviceInfo)));
             mResolveInProgress = false;
             // Make sure we only rely on IPv4 Addresses. IPV4 are 4 bytes long.
             if (serviceInfo.getHost().getAddress().length!=4) {
-                Log.w(TAG, "Ignoring discovered IP " + serviceInfo.getHost().getHostAddress() + " as it is not a valid IPv4 address");
+                Log.w(TAG, "Ignoring discovered IP "
+                        + PairingLog.sensitive(PairingLog.SensitiveKind.IP,
+                                serviceInfo.getHost().getHostAddress()).safe()
+                        + " as it is not a valid IPv4 address");
                 return;
             }
 
-            PairingLog.log("broker", "mDNS resolved host=" + serviceInfo.getHost().getHostAddress()
-                    + " name=" + serviceInfo.getHost().getHostName()
-                    + " port=" + serviceInfo.getPort());
+            PairingLog.event("broker", "mDNS resolved")
+                    .sensitive("ip", PairingLog.SensitiveKind.IP,
+                            serviceInfo.getHost().getHostAddress())
+                    .sensitive("host", PairingLog.SensitiveKind.HOST,
+                            serviceInfo.getHost().getHostName())
+                    .field("port", serviceInfo.getPort())
+                    .log();
             configureUi(false, VALIDATE_AND_PROCEED, null);
             notifyResolveCompleted(serviceInfo.getHost().getHostName(), serviceInfo.getPort());
         }
@@ -585,9 +610,12 @@ public class ConfigureWifiFragment extends AbstractWifiFragment {
                 public void run() {
                     // Just store the current configuration and proceed to the next fragment
                     pairActivityViewModel.setMerossWifiConfiguration(mSelectedWifi);
-                    PairingLog.log("wifi", "selected home wifi ssid="
-                            + mSelectedWifi.getScannedWifi().getSsid()
-                            + " bssid=" + mSelectedWifi.getScannedWifi().getBssid());
+                    PairingLog.event("wifi", "selected home wifi")
+                            .sensitive("ssid", PairingLog.SensitiveKind.SSID,
+                                    mSelectedWifi.getScannedWifi().getSsid())
+                            .sensitive("bssid", PairingLog.SensitiveKind.BSSID,
+                                    mSelectedWifi.getScannedWifi().getBssid())
+                            .log();
 
                     // Launch the next fragment
                     NavController ctrl = NavHostFragment.findNavController(ConfigureWifiFragment.this);

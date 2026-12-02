@@ -278,7 +278,9 @@ public class BlePairActivity extends AppCompatActivity implements MerossBleClien
 
     private void connectToAddress(String address) {
         setStatus("Connecting to " + address + "...");
-        PairingLog.log("ble", "connecting to " + address);
+        PairingLog.event("ble", "connecting")
+                .sensitive("mac", PairingLog.SensitiveKind.MAC, address)
+                .log();
         ble.connect(address);
     }
 
@@ -349,27 +351,37 @@ public class BlePairActivity extends AppCompatActivity implements MerossBleClien
             key.put("gateway", gateway);
             JSONObject keyPayload = new JSONObject();
             keyPayload.put("key", key);
-            PairingLog.log("ble", "SET Appliance.Config.Key broker=" + host + ":" + BROKER_PORT
-                    + " userId=" + credentials.getUserId() + " uuid=" + deviceUuid);
+            PairingLog.event("ble", "SET Appliance.Config.Key")
+                    .sensitive("host", PairingLog.SensitiveKind.HOST, host)
+                    .field("port", BROKER_PORT)
+                    .sensitive("userId", PairingLog.SensitiveKind.USER_ID,
+                            credentials.getUserId())
+                    .sensitive("uuid", PairingLog.SensitiveKind.UUID, deviceUuid)
+                    .log();
             ble.send(MerossBleProtocol.packet(
                     "Appliance.Config.Key", "SET", keyPayload));
 
             JSONObject wifiPayload = new JSONObject();
             wifiPayload.put("wifi", wifi.toPayload(encrypted));
             handler.postDelayed(() -> {
-                PairingLog.log("ble", "SET Appliance.Config.WifiX ssid=" + wifi.ssid);
+                PairingLog.event("ble", "SET Appliance.Config.WifiX")
+                        .sensitive("ssid", PairingLog.SensitiveKind.SSID, wifi.ssid)
+                        .sensitive("bssid", PairingLog.SensitiveKind.BSSID, wifi.bssid)
+                        .log();
                 setStatus("Sending Wi-Fi configuration...");
                 ble.send(MerossBleProtocol.packet(
                         "Appliance.Config.WifiX", "SET", wifiPayload));
                 setStatus("Configuration sent. Waiting for the device to connect...");
-                PairingLog.log("ble", "configuration sent for uuid " + deviceUuid);
+                PairingLog.event("ble", "configuration sent")
+                        .sensitive("uuid", PairingLog.SensitiveKind.UUID, deviceUuid)
+                        .log();
                 handler.postDelayed(() -> {
                     ble.disconnect();
                     verifyOnline(credentials, deviceUuid);
                 }, 2500);
             }, 1200);
         } catch (Exception e) {
-            PairingLog.log("ble", "configuration error: " + e.getMessage());
+            PairingLog.event("ble", "configuration error").error(e).log();
             setStatus("Configuration error: " + e.getMessage());
             pairingSent = false;
             pairButton.setEnabled(true);
@@ -403,12 +415,21 @@ public class BlePairActivity extends AppCompatActivity implements MerossBleClien
             if (mac != null) {
                 try {
                     client.claimDevice(mac);
-                    PairingLog.log("ble", "claimed mac " + mac);
+                    PairingLog.event("ble", "claimed")
+                            .sensitive("mac", PairingLog.SensitiveKind.MAC, mac)
+                            .log();
                 } catch (Exception e) {
-                    PairingLog.log("ble", "claim failed for mac " + mac + ": " + e.getMessage());
+                    PairingLog.event("ble", "claim failed")
+                            .sensitive("mac", PairingLog.SensitiveKind.MAC, mac)
+                            .error(e)
+                            .log();
                 }
             }
             long deadline = System.currentTimeMillis() + 60000;
+            PairingLog.event("ble", "waiting for ONLINE")
+                    .sensitive("uuid", PairingLog.SensitiveKind.UUID, uuid)
+                    .field("timeoutMs", 60000)
+                    .log();
             while (!destroyed && !Thread.currentThread().isInterrupted()
                     && System.currentTimeMillis() < deadline) {
                 try {
@@ -421,11 +442,15 @@ public class BlePairActivity extends AppCompatActivity implements MerossBleClien
                             renamed = true;
                             try {
                                 client.renameDevice(uuid, requestedName);
-                                PairingLog.log("ble", "renamed uuid " + uuid
-                                        + " to " + requestedName);
+                                PairingLog.event("ble", "renamed")
+                                        .sensitive("uuid", PairingLog.SensitiveKind.UUID, uuid)
+                                        .sensitive("name", PairingLog.SensitiveKind.DEVICE_NAME,
+                                                requestedName)
+                                        .log();
                             } catch (Exception renameError) {
-                                PairingLog.log("ble", "rename failed: "
-                                        + renameError.getMessage());
+                                PairingLog.event("ble", "rename failed")
+                                        .error(renameError)
+                                        .log();
                                 main.post(() -> {
                                     if (!destroyed) {
                                         setStatus("Name not saved: "
@@ -436,7 +461,9 @@ public class BlePairActivity extends AppCompatActivity implements MerossBleClien
                             }
                         }
                         if (info.getOnlineStatus() == OnlineStatus.ONLINE) {
-                            PairingLog.log("ble", "device " + uuid + " is ONLINE");
+                            PairingLog.event("ble", "device is ONLINE")
+                                    .sensitive("uuid", PairingLog.SensitiveKind.UUID, uuid)
+                                    .log();
                             main.post(() -> {
                                 if (destroyed) {
                                     return;
@@ -455,7 +482,7 @@ public class BlePairActivity extends AppCompatActivity implements MerossBleClien
                         }
                     }
                 } catch (Exception e) {
-                    PairingLog.log("ble", "verification error: " + e.getMessage());
+                    PairingLog.event("ble", "verification error").error(e).log();
                 }
                 try {
                     Thread.sleep(2000);
@@ -464,6 +491,10 @@ public class BlePairActivity extends AppCompatActivity implements MerossBleClien
                     return;
                 }
             }
+            PairingLog.event("ble", "not ONLINE before timeout")
+                    .sensitive("uuid", PairingLog.SensitiveKind.UUID, uuid)
+                    .field("timeoutMs", 60000)
+                    .log();
             main.post(() -> {
                 if (!destroyed) {
                     setStatus("Configuration sent, but the device is not ONLINE yet: "
@@ -568,7 +599,10 @@ public class BlePairActivity extends AppCompatActivity implements MerossBleClien
             deviceLabels.add((name != null ? name : "BLE device") + " (" + device.getAddress() + ")");
             deviceAdapter.notifyDataSetChanged();
             setStatus("Found " + devices.size() + " Meross BLE device(s). Select one and connect.");
-            PairingLog.log("ble", "found " + name + " " + device.getAddress());
+            PairingLog.event("ble", "found")
+                    .sensitive("name", PairingLog.SensitiveKind.DEVICE_NAME, name)
+                    .sensitive("mac", PairingLog.SensitiveKind.MAC, device.getAddress())
+                    .log();
         });
     }
 
@@ -599,7 +633,10 @@ public class BlePairActivity extends AppCompatActivity implements MerossBleClien
             try {
                 String namespace = packet.getJSONObject("header").getString("namespace");
                 JSONObject payload = packet.optJSONObject("payload");
-                PairingLog.log("ble", "packet " + namespace + " " + payload);
+                PairingLog.event("ble", "packet")
+                        .field("namespace", namespace)
+                        .payload(payload)
+                        .log();
                 if ("Appliance.System.All".equals(namespace) && payload != null) {
                     handleSystemAll(payload);
                 } else if ("Appliance.Config.WifiList".equals(namespace) && payload != null) {
@@ -620,12 +657,19 @@ public class BlePairActivity extends AppCompatActivity implements MerossBleClien
             deviceUuid = hardware.getString("uuid");
             deviceMac = hardware.getString("macAddress");
             String firmwareVersion = firmware.getString("version");
+            PairingLog.event("ble", "identified")
+                    .field("type", deviceType)
+                    .sensitive("uuid", PairingLog.SensitiveKind.UUID, deviceUuid)
+                    .sensitive("mac", PairingLog.SensitiveKind.MAC, deviceMac)
+                    .field("fw", firmwareVersion)
+                    .log();
             deviceInfoView.setText(getString(R.string.text_ble_device_info,
                     deviceType, deviceUuid, deviceMac, firmwareVersion));
             setStatus(getString(R.string.status_ble_identified));
             ble.send(MerossBleProtocol.packet(
                     "Appliance.Config.WifiList", "GET", null));
         } catch (Exception e) {
+            PairingLog.event("ble", "device info parse failed").error(e).log();
             setStatus(getString(R.string.error_ble_parse_format, e.getMessage()));
         }
     }
@@ -641,14 +685,37 @@ public class BlePairActivity extends AppCompatActivity implements MerossBleClien
             wifiAdapter.addAll(labels);
             wifiAdapter.notifyDataSetChanged();
             pairButton.setEnabled(!wifiEntries.isEmpty());
+            int preferred = -1;
             if (!wifiEntries.isEmpty()) {
-                wifiSpinner.setSelection(preferredWifiIndex());
+                preferred = preferredWifiIndex();
+                wifiSpinner.setSelection(preferred);
                 applyStoredPassword();
             }
+            StringBuilder entries = new StringBuilder();
+            for (MerossBleProtocol.WifiEntry entry : wifiEntries) {
+                if (entries.length() > 0) {
+                    entries.append("; ");
+                }
+                entries.append(PairingLog.sensitive(
+                                PairingLog.SensitiveKind.SSID, entry.ssid).safe())
+                        .append('/')
+                        .append(PairingLog.sensitive(
+                                PairingLog.SensitiveKind.BSSID, entry.bssid).safe())
+                        .append(" ch=").append(entry.channel)
+                        .append(" sig=").append(entry.signal)
+                        .append(" enc=").append(entry.encryption)
+                        .append(" cipher=").append(entry.cipher);
+            }
+            PairingLog.event("ble", "wifi list")
+                    .field("count", wifiEntries.size())
+                    .field("preferred", preferred)
+                    .field("entries", entries.toString())
+                    .log();
             setStatus(wifiEntries.isEmpty()
                     ? "The device did not report any Wi-Fi network."
                     : "Select the home Wi-Fi; a remembered password is filled automatically.");
         } catch (Exception e) {
+            PairingLog.event("ble", "wifi list parse failed").error(e).log();
             setStatus("Could not parse Wi-Fi list: " + e.getMessage());
         }
     }

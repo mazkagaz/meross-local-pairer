@@ -129,6 +129,10 @@ public class FetchDeviceInfoFragment extends AbstractWifiFragment {
     private void connectAp() {
         String ssid = pairActivityViewModel.getMerossPairingAp().getValue().getSsid();
         String bssid = pairActivityViewModel.getMerossPairingAp().getValue().getBssid();
+        PairingLog.event("device", "connecting to device AP")
+                .sensitive("ssid", PairingLog.SensitiveKind.SSID, ssid)
+                .sensitive("bssid", PairingLog.SensitiveKind.BSSID, bssid)
+                .log();
         try {
             startWifiConnection(ssid, bssid,null, null, CONNECT_AP_TIMEOUT);
             // The flow starts back from on onWifiConnected / onWifiUnavailable().
@@ -151,9 +155,13 @@ public class FetchDeviceInfoFragment extends AbstractWifiFragment {
         } catch (IOException e) {
             deviceWifiScanAttempt++;
             Log.w(TAG, "Device Wi-Fi scan refused (attempt " + deviceWifiScanAttempt + "/"
-                    + DEVICE_WIFI_SCAN_ATTEMPTS + "): " + e.getMessage());
-            PairingLog.log("device", "device Wi-Fi scan refused (attempt " + deviceWifiScanAttempt
-                    + "/" + DEVICE_WIFI_SCAN_ATTEMPTS + "): " + e.getMessage());
+                    + DEVICE_WIFI_SCAN_ATTEMPTS + "): "
+                    + PairingLog.sanitizeText(e.getMessage()));
+            PairingLog.event("device", "device Wi-Fi scan refused")
+                    .field("attempt", deviceWifiScanAttempt)
+                    .field("attempts", DEVICE_WIFI_SCAN_ATTEMPTS)
+                    .error(e)
+                    .log();
             if (deviceWifiScanAttempt < DEVICE_WIFI_SCAN_ATTEMPTS) {
                 uiThreadHandler.post(new Runnable() {
                     @Override
@@ -172,7 +180,7 @@ public class FetchDeviceInfoFragment extends AbstractWifiFragment {
                 }, DEVICE_WIFI_SCAN_RETRY_DELAY, TimeUnit.SECONDS);
                 return;
             }
-            e.printStackTrace();
+            PairingLog.event("device", "device Wi-Fi scan failed").error(e).log();
             uiThreadHandler.post(new Runnable() {
                 @Override
                 public void run() {
@@ -189,6 +197,7 @@ public class FetchDeviceInfoFragment extends AbstractWifiFragment {
             public void run() {
                 long deadline = System.currentTimeMillis() + AP_INFO_TIMEOUT;
                 IOException lastError = null;
+                int attempts = 0;
                 while (System.currentTimeMillis() < deadline) {
                     try {
                         deviceInfo = device.getConfig();
@@ -196,6 +205,11 @@ public class FetchDeviceInfoFragment extends AbstractWifiFragment {
                         return;
                     } catch (IOException e) {
                         lastError = e;
+                        attempts++;
+                        PairingLog.event("device", "device info retry")
+                                .field("attempt", attempts)
+                                .error(e)
+                                .log();
                         try {
                             Thread.sleep(AP_INFO_RETRY_DELAY);
                         } catch (InterruptedException ie) {
@@ -204,6 +218,10 @@ public class FetchDeviceInfoFragment extends AbstractWifiFragment {
                         }
                     }
                 }
+                PairingLog.event("device", "device info failed")
+                        .field("attempts", attempts)
+                        .error(lastError)
+                        .log();
                 final String detail = lastError == null ? "" : (" (" + lastError.getMessage() + ")");
                 uiThreadHandler.post(new Runnable() {
                     @Override
@@ -226,10 +244,16 @@ public class FetchDeviceInfoFragment extends AbstractWifiFragment {
                 if (deviceInfo != null) {
                     org.localpairer.merosslib.model.protocol.payloads.GetSystemAllPayloadAllHardrware hardware =
                             deviceInfo.getPayload().getAll().getSystem().getHardware();
-                    PairingLog.log("device", "info type=" + hardware.getType()
-                            + " uuid=" + hardware.getUuid()
-                            + " mac=" + hardware.getMacAddress()
-                            + " fw=" + deviceInfo.getPayload().getAll().getSystem().getFirmware().getVersion());
+                    PairingLog.event("device", "info")
+                            .field("type", hardware.getType())
+                            .sensitive("uuid", PairingLog.SensitiveKind.UUID,
+                                    hardware.getUuid())
+                            .sensitive("mac", PairingLog.SensitiveKind.MAC,
+                                    hardware.getMacAddress())
+                            .field("fw",
+                                    deviceInfo.getPayload().getAll().getSystem()
+                                            .getFirmware().getVersion())
+                            .log();
                 }
                 // Set done and proceed with the next fragment
                 pairActivityViewModel.setApDevice(device);

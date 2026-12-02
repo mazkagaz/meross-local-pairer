@@ -41,6 +41,7 @@ import org.localpairer.BrokerDiscovery;
 import org.localpairer.BrokerEndpoint;
 import org.localpairer.MainActivity;
 import org.localpairer.NetworkPolicy;
+import org.localpairer.PairingLog;
 import org.localpairer.TlsProbe;
 import org.localpairer.R;
 import org.localpairer.model.HttpClientManager;
@@ -442,7 +443,7 @@ public class LoginFragment extends Fragment {
             @Override
             public void onFailure(Exception exception) {
                 dialog.dismiss();
-                Log.e(TAG, "Error occurred", exception);
+                PairingLog.logException(TAG, "Error occurred", exception);
                 String tlsError = org.localpairer.AndroidTlsPolicy.pinMismatchMessage(exception);
                 if (tlsError != null) {
                     requireActivity().runOnUiThread(() ->
@@ -471,12 +472,20 @@ public class LoginFragment extends Fragment {
 
         @Override
         public void onServiceFound(NsdServiceInfo service) {
-            Log.d(TAG, "Service discovery success" + service);
+            PairingLog.event("broker", "mDNS service found")
+                    .field("serviceType", service == null
+                            ? "" : service.getServiceType())
+                    .log();
+            Log.d(TAG, "Service discovery success "
+                    + PairingLog.sanitizeText(String.valueOf(service)));
             mNsdManager.resolveService(service, mResolveListener);
         }
 
         @Override
         public void onStartDiscoveryFailed(String serviceType, int errorCode) {
+            PairingLog.event("broker", "mDNS discovery failed")
+                    .field("errorCode", errorCode)
+                    .log();
             Log.e(TAG, "Discovery failed: Error code:" + errorCode);
             configureUi(true,  false, null, "Discovery failed");
             mNsdManager.stopServiceDiscovery(this);
@@ -484,6 +493,9 @@ public class LoginFragment extends Fragment {
 
         @Override
         public void onStopDiscoveryFailed(String serviceType, int errorCode) {
+            PairingLog.event("broker", "mDNS stop discovery failed")
+                    .field("errorCode", errorCode)
+                    .log();
             Log.e(TAG, "Discovery failed: Error code:" + errorCode);
             mNsdManager.stopServiceDiscovery(this);
         }
@@ -504,6 +516,11 @@ public class LoginFragment extends Fragment {
     private final NsdManager.ResolveListener mResolveListener = new NsdManager.ResolveListener() {
         @Override
         public void onResolveFailed(NsdServiceInfo serviceInfo, int errorCode) {
+            PairingLog.event("broker", "mDNS resolve failed")
+                    .field("errorCode", errorCode)
+                    .field("serviceType", serviceInfo == null
+                            ? "" : serviceInfo.getServiceType())
+                    .log();
             Log.e(TAG, "Resolve failed" + errorCode);
             configureUi(true,  false, null, "Resolve failed");
         }
@@ -513,7 +530,13 @@ public class LoginFragment extends Fragment {
                 return;
             }
             mResolutionInProgress = true;
-            Log.i(TAG, "Found local API! " + serviceInfo);
+            PairingLog.event("broker", "mDNS service resolved")
+                    .field("serviceType", serviceInfo == null
+                            ? "" : serviceInfo.getServiceType())
+                    .field("port", serviceInfo == null ? -1 : serviceInfo.getPort())
+                    .log();
+            Log.i(TAG, "Found local API! "
+                    + PairingLog.sanitizeText(String.valueOf(serviceInfo)));
 
             if (mTimer != null) {
                 mTimer.cancel();

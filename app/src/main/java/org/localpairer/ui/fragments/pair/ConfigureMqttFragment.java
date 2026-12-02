@@ -294,13 +294,23 @@ public class ConfigureMqttFragment extends Fragment {
                     }
 
                     pairActivityViewModel.setTargetMqttConfig(tmpConf);
-                    PairingLog.log("broker", "selected edited broker name=" + tmpConf.getName()
-                            + " host=" + tmpConf.getHostname() + " port=" + tmpConf.getPort());
+                    PairingLog.event("broker", "selected edited broker")
+                            .sensitive("name", PairingLog.SensitiveKind.DEVICE_NAME,
+                                    tmpConf.getName())
+                            .sensitive("host", PairingLog.SensitiveKind.HOST,
+                                    tmpConf.getHostname())
+                            .field("port", tmpConf.getPort())
+                            .log();
                 } else {
                     pairActivityViewModel.setTargetMqttConfig(selected);
-                    PairingLog.log("broker", "selected name=" + selected.getName()
-                            + " host=" + selected.getHostname() + " port=" + selected.getPort()
-                            + " default=" + (selected == defaultConfiguration));
+                    PairingLog.event("broker", "selected")
+                            .sensitive("name", PairingLog.SensitiveKind.DEVICE_NAME,
+                                    selected.getName())
+                            .sensitive("host", PairingLog.SensitiveKind.HOST,
+                                    selected.getHostname())
+                            .field("port", selected.getPort())
+                            .field("default", selected == defaultConfiguration)
+                            .log();
                 }
 
                 if (overrideMqttParamsCheckbox.isChecked()) {

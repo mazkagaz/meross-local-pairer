@@ -77,7 +77,7 @@ final class SecureStore {
         try {
             return decrypt(key, encrypted);
         } catch (Exception e) {
-            Log.e(TAG, "Could not decrypt a stored secret.", e);
+            PairingLog.logException(TAG, "Could not decrypt a stored secret.", e);
             return null;
         }
     }
@@ -95,7 +95,7 @@ final class SecureStore {
         try {
             return store.edit().putString(key, encrypt(key, value)).commit();
         } catch (Exception e) {
-            Log.e(TAG, "Could not encrypt a secret.", e);
+            PairingLog.logException(TAG, "Could not encrypt a secret.", e);
             return false;
         }
     }
@@ -131,7 +131,7 @@ final class SecureStore {
             cipher.init(Cipher.DECRYPT_MODE, kek, new GCMParameterSpec(128, iv));
             return new SessionChallenge(cipher, data, false);
         } catch (Exception e) {
-            Log.e(TAG, "Could not prepare biometric session.", e);
+            PairingLog.logException(TAG, "Could not prepare biometric session.", e);
             return null;
         }
     }
@@ -169,7 +169,7 @@ final class SecureStore {
             migrateSecretsToSession(store);
             return true;
         } catch (Exception e) {
-            Log.e(TAG, "Could not complete biometric session.", e);
+            PairingLog.logException(TAG, "Could not complete biometric session.", e);
             sessionKey = null;
             return false;
         }
@@ -218,7 +218,7 @@ final class SecureStore {
             editor.putBoolean(SESSION_MIGRATED, true);
             editor.commit();
         } catch (Exception e) {
-            Log.e(TAG, "Could not migrate secrets to the session key.", e);
+            PairingLog.logException(TAG, "Could not migrate secrets to the session key.", e);
         }
     }
 
@@ -234,7 +234,7 @@ final class SecureStore {
             preferences = store;
             return preferences;
         } catch (Exception e) {
-            Log.e(TAG, "Could not open encrypted preferences.", e);
+            PairingLog.logException(TAG, "Could not open encrypted preferences.", e);
             return null;
         }
     }

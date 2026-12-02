@@ -120,13 +120,18 @@ public final class AndroidTlsPolicy implements TlsPolicy {
                     String pinned = TlsPinStore.get(context, hostKey);
                     if (pinned == null) {
                         TlsPinStore.store(context, hostKey, presented);
-                        PairingLog.log("tls", "pinned certificate for " + hostKey
-                                + " sha256=" + presented);
+                        PairingLog.event("tls", "pinned certificate")
+                                .sensitive("host", PairingLog.SensitiveKind.HOST, hostKey)
+                                .fieldExact("sha256", presented)
+                                .log();
                         return;
                     }
                     if (!pinned.equalsIgnoreCase(presented)) {
-                        PairingLog.log("tls", "certificate mismatch for " + hostKey
-                                + " expected=" + pinned + " presented=" + presented);
+                        PairingLog.event("tls", "certificate mismatch")
+                                .sensitive("host", PairingLog.SensitiveKind.HOST, hostKey)
+                                .fieldExact("expected", pinned)
+                                .fieldExact("presented", presented)
+                                .log();
                         MISMATCH_DESCRIPTIONS.put(hostKey, describe(chain[0]));
                         throw new CertificateException(PIN_MISMATCH + " for " + hostKey
                                 + ": expected sha256 " + pinned + ", got " + presented);
@@ -152,7 +157,7 @@ public final class AndroidTlsPolicy implements TlsPolicy {
             sslContext.init(null, new TrustManager[]{trustManager}, new SecureRandom());
             return sslContext.getSocketFactory();
         } catch (Exception e) {
-            Log.e(TAG, "Could not build the TLS socket factory", e);
+            PairingLog.logException(TAG, "Could not build the TLS socket factory", e);
             return null;
         }
     }

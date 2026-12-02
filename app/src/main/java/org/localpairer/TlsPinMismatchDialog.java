@@ -46,7 +46,9 @@ public final class TlsPinMismatchDialog {
                 .setMessage(message.toString())
                 .setPositiveButton("Accept", (dialog, which) -> {
                     AndroidTlsPolicy.clearPin(context, apiServerUrl);
-                    PairingLog.log("tls", "accepted new certificate for " + apiServerUrl);
+                    PairingLog.event("tls", "accepted new certificate")
+                            .sensitive("url", PairingLog.SensitiveKind.URL, apiServerUrl)
+                            .log();
                     retry.retry();
                 })
                 .setNegativeButton("Deny", (dialog, which) -> dialog.dismiss())

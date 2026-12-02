@@ -82,7 +82,7 @@ public class ExecutePairingFragment extends AbstractWifiFragment {
         updateUi();
 
         if (signal == Signal.ERROR) {
-            PairingLog.log("error", String.valueOf(error));
+            PairingLog.event("error", "pairing error").field("detail", error).log();
             state = State.ERROR;
             updateUi();
             return;
@@ -138,7 +138,10 @@ public class ExecutePairingFragment extends AbstractWifiFragment {
 
         String ssid = pairActivityViewModel.getMerossPairingAp().getValue().getSsid();
         String bssid = pairActivityViewModel.getMerossPairingAp().getValue().getBssid();
-        PairingLog.log("wifi", "connecting to device AP ssid=" + ssid + " bssid=" + bssid);
+        PairingLog.event("wifi", "connecting to device AP")
+                .sensitive("ssid", PairingLog.SensitiveKind.SSID, ssid)
+                .sensitive("bssid", PairingLog.SensitiveKind.BSSID, bssid)
+                .log();
 
         try {
             startWifiConnection(ssid, bssid,null, null, 15000);
@@ -161,7 +164,10 @@ public class ExecutePairingFragment extends AbstractWifiFragment {
         state = State.CONNETING_LOCAL_WIFI;
 
         String passphrase = pairActivityViewModel.getMerossConfiguredWifi().getValue().getClearWifiPassword();
-        PairingLog.log("wifi", "connecting to local wifi ssid=" + ssid + " bssid=" + bssid);
+        PairingLog.event("wifi", "connecting to local wifi")
+                .sensitive("ssid", PairingLog.SensitiveKind.SSID, ssid)
+                .sensitive("bssid", PairingLog.SensitiveKind.BSSID, bssid)
+                .log();
 
         // Check if we are already connected to such wifi
         // TODO: Check comparison happens with double quotes
@@ -193,14 +199,20 @@ public class ExecutePairingFragment extends AbstractWifiFragment {
         final ApiCredentials requestedCreds = mCreds;
         final String requestedName = pairActivityViewModel.getTargetDeviceName().getValue();
         targetUuid = requestedUuid;
-        PairingLog.log("pairing", "verifying uuid=" + requestedUuid + " mac=" + requestedMac
-                + " bssid=" + requestedBssid);
+        PairingLog.event("pairing", "verifying")
+                .sensitive("uuid", PairingLog.SensitiveKind.UUID, requestedUuid)
+                .sensitive("mac", PairingLog.SensitiveKind.MAC, requestedMac)
+                .sensitive("bssid", PairingLog.SensitiveKind.BSSID, requestedBssid)
+                .log();
 
         final long timeout = GregorianCalendar.getInstance().getTimeInMillis() + Constants.PAIRING_VERIFY_TIMEOUT_MILLISECONDS;
         worker.schedule(new Runnable() {
             private @Nullable DeviceInfo findDevice(Collection<DeviceInfo> devices, String deviceUuid) {
                 for (DeviceInfo d : devices) {
-                    Log.d(TAG, "Device " + d.getUuid() + " has been found with status: " + d.getOnlineStatus());
+                    Log.d(TAG, "Device "
+                            + PairingLog.sensitive(PairingLog.SensitiveKind.UUID,
+                                    d.getUuid()).safe()
+                            + " has been found with status: " + d.getOnlineStatus());
                     if (d.getUuid().compareTo(deviceUuid) == 0) {
                         return d;
                     }
@@ -216,10 +228,14 @@ public class ExecutePairingFragment extends AbstractWifiFragment {
                 if (requestedMac != null) {
                     try {
                         client.claimDevice(requestedMac);
-                        PairingLog.log("pairing", "claimed mac " + requestedMac);
+                        PairingLog.event("pairing", "claimed")
+                                .sensitive("mac", PairingLog.SensitiveKind.MAC, requestedMac)
+                                .log();
                     } catch (Exception e) {
-                        PairingLog.log("pairing", "claim failed for mac "
-                                + requestedMac + ": " + e.getMessage());
+                        PairingLog.event("pairing", "claim failed")
+                                .sensitive("mac", PairingLog.SensitiveKind.MAC, requestedMac)
+                                .error(e)
+                                .log();
                     }
                 }
                 boolean succeed = false;
@@ -235,11 +251,16 @@ public class ExecutePairingFragment extends AbstractWifiFragment {
                             renamed = true;
                             try {
                                 client.renameDevice(requestedUuid, requestedName.trim());
-                                PairingLog.log("pairing", "renamed uuid " + requestedUuid
-                                        + " to " + requestedName.trim());
+                                PairingLog.event("pairing", "renamed")
+                                        .sensitive("uuid", PairingLog.SensitiveKind.UUID,
+                                                requestedUuid)
+                                        .sensitive("name", PairingLog.SensitiveKind.DEVICE_NAME,
+                                                requestedName.trim())
+                                        .log();
                             } catch (Exception renameError) {
-                                PairingLog.log("pairing", "rename failed: "
-                                        + renameError.getMessage());
+                                PairingLog.event("pairing", "rename failed")
+                                        .error(renameError)
+                                        .log();
                                 final String renameMessage = renameError.getMessage();
                                 uiThreadHandler.post(() -> Toast.makeText(requireContext(),
                                         "Name not saved: " + renameMessage
@@ -248,32 +269,51 @@ public class ExecutePairingFragment extends AbstractWifiFragment {
                             }
                         }
                         if (d == null) {
-                            Log.i(TAG, "Device " + requestedUuid + " not paired yet.");
-                            PairingLog.log("verify", "uuid " + requestedUuid + " not in broker list");
+                            Log.i(TAG, "Device "
+                                    + PairingLog.sensitive(PairingLog.SensitiveKind.UUID,
+                                            requestedUuid).safe()
+                                    + " not paired yet.");
+                            PairingLog.event("verify", "not in broker list")
+                                    .sensitive("uuid", PairingLog.SensitiveKind.UUID,
+                                            requestedUuid)
+                                    .log();
                         } else if (d.getOnlineStatus() == OnlineStatus.ONLINE) {
-                            Log.i(TAG, "Device " + requestedUuid + " is online.");
-                            PairingLog.log("verify", "uuid " + requestedUuid + " ONLINE");
+                            Log.i(TAG, "Device "
+                                    + PairingLog.sensitive(PairingLog.SensitiveKind.UUID,
+                                            requestedUuid).safe()
+                                    + " is online.");
+                            PairingLog.event("verify", "ONLINE")
+                                    .sensitive("uuid", PairingLog.SensitiveKind.UUID,
+                                            requestedUuid)
+                                    .log();
                             succeed = true;
                         } else {
-                            Log.i(TAG, "Device " + requestedUuid + " is paired, but not ready yet or in an unknown status.");
-                            PairingLog.log("verify", "uuid " + requestedUuid + " status " + d.getOnlineStatus());
+                            Log.i(TAG, "Device "
+                                    + PairingLog.sensitive(PairingLog.SensitiveKind.UUID,
+                                            requestedUuid).safe()
+                                    + " is paired, but not ready yet or in an unknown status.");
+                            PairingLog.event("verify", "status")
+                                    .sensitive("uuid", PairingLog.SensitiveKind.UUID,
+                                            requestedUuid)
+                                    .field("online", d.getOnlineStatus())
+                                    .log();
                         }
                     } catch (HttpApiException e) {
-                        e.printStackTrace();
-                        Log.e(TAG, "The HTTP API server reported status " + e.getCode(), e);
+                        PairingLog.logException(TAG,
+                                "The HTTP API server reported status " + e.getCode(), e);
                     } catch (IOException e) {
-                        e.printStackTrace();
-                        Log.e(TAG, "An IOException occurred while polling the HTTP API server.", e);
+                        PairingLog.logException(TAG,
+                                "An IOException occurred while polling the HTTP API server.", e);
                     } catch (Exception e) {
-                        e.printStackTrace();
-                        Log.e(TAG, "An unexpected exception occurred", e);
+                        PairingLog.logException(TAG,
+                                "An unexpected exception occurred", e);
                     } finally {
                         timedOut = GregorianCalendar.getInstance().getTimeInMillis() >= timeout;
                         error = "Timeout: waiting for confirmation from remote broker.";
                         try {
                             Thread.sleep(1000);
                         } catch (InterruptedException e) {
-                            e.printStackTrace();
+                            Thread.currentThread().interrupt();
                             exitNow = true;
                             error = "An error occurred while poling the HTTP API server";
                             stateMachine(Signal.ERROR);
@@ -351,8 +391,12 @@ public class ExecutePairingFragment extends AbstractWifiFragment {
                     PairingLog.log("pairing", "stale session, not configuring device");
                     return;
                 }
-                PairingLog.log("pairing", "setConfigKey broker=" + targetConfig.getHostname()
-                        + ":" + targetConfig.getPort() + " targetUuid=" + targetUuid);
+                PairingLog.event("pairing", "setConfigKey")
+                        .sensitive("host", PairingLog.SensitiveKind.HOST,
+                                targetConfig.getHostname())
+                        .field("port", targetConfig.getPort())
+                        .sensitive("targetUuid", PairingLog.SensitiveKind.UUID, targetUuid)
+                        .log();
                 try {
                     mApDevice.setConfigKey(
                             targetConfig.getHostname(),
@@ -361,7 +405,7 @@ public class ExecutePairingFragment extends AbstractWifiFragment {
                                     userId);
                     PairingLog.log("pairing", "setConfigKey acknowledged");
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    PairingLog.event("pairing", "setConfigKey failed").error(e).log();
                     final String detail = e.getMessage();
                     uiThreadHandler.post(new Runnable() {
                         @Override
@@ -393,14 +437,19 @@ public class ExecutePairingFragment extends AbstractWifiFragment {
                     PairingLog.log("pairing", "stale session, not configuring wifi");
                     return;
                 }
-                PairingLog.log("pairing", "setConfigWifi ssid="
-                        + targetWifi.getScannedWifi().getSsid() + " targetUuid=" + targetUuid);
+                PairingLog.event("pairing", "setConfigWifi")
+                        .sensitive("ssid", PairingLog.SensitiveKind.SSID,
+                                targetWifi.getScannedWifi().getSsid())
+                        .sensitive("bssid", PairingLog.SensitiveKind.BSSID,
+                                targetWifi.getScannedWifi().getBssid())
+                        .sensitive("targetUuid", PairingLog.SensitiveKind.UUID, targetUuid)
+                        .log();
                 try {
                     mApDevice.setConfigWifi(targetWifi.getScannedWifi(), targetWifi.getWifiPasswordBase64());
                     PairingLog.log("pairing", "setConfigWifi acknowledged");
                     stateMachine(Signal.DEVICE_CONFIGURED);
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    PairingLog.event("pairing", "setConfigWifi failed").error(e).log();
                     final String detail = e.getMessage();
                     uiThreadHandler.post(new Runnable() {
                         @Override
@@ -422,8 +471,10 @@ public class ExecutePairingFragment extends AbstractWifiFragment {
                 if (destroyed || !isAdded()) {
                     return;
                 }
-                PairingLog.log("pairing", "completed verified=" + verified
-                        + " uuid=" + targetUuid);
+                PairingLog.event("pairing", "completed")
+                        .field("verified", verified)
+                        .sensitive("uuid", PairingLog.SensitiveKind.UUID, targetUuid)
+                        .log();
                 state = State.DONE;
                 updateUi();
                 NavController ctrl = NavHostFragment.findNavController(ExecutePairingFragment.this);
@@ -527,7 +578,9 @@ public class ExecutePairingFragment extends AbstractWifiFragment {
                 if (destroyed || !isAdded() || !PairingSession.isCurrent(pairingSessionId)) {
                     return;
                 }
-                PairingLog.log("wifi", "connected to " + ssid);
+                PairingLog.event("wifi", "connected")
+                        .sensitive("ssid", PairingLog.SensitiveKind.SSID, ssid)
+                        .log();
                 if (pairActivityViewModel.getMerossConfiguredWifi().getValue() == null
                         || pairActivityViewModel.getMerossPairingAp().getValue() == null) {
                     error = "Pairing information is incomplete. Scan the device again.";

@@ -155,6 +155,19 @@ hidden by default:
 
 The mode is remembered. Disabling it does not remove any setting.
 
+## Pairing logs and sensitive data
+
+The log copied from **Pairing diagnostics** is sanitized before it leaves the
+device. SSIDs, BSSIDs, MAC addresses, UUIDs, user IDs, broker hosts/URLs and
+sensitive payload values are replaced by per-session tokens (`t:…`); the same
+value gets the same token during one diagnostics session, so events can still
+be correlated. Clearing the logs starts a new token session.
+
+`adb logcat` is sanitized in debug and release builds. A local **dev** build can
+mirror raw identifiers to logcat for diagnosis; it uses the `.dev` application
+id, is never distributed, and its copyable log remains sanitized. Build it with
+`./gradlew assembleDev`; install it with `./gradlew installDev`.
+
 ## Pairing step by step
 
 1. Open Meross Local Pairer and grant the Wi-Fi and location permissions.

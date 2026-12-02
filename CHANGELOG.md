@@ -1,3 +1,18 @@
+## Unreleased
+
+- **Diagnostics**
+  - les journaux d'appairage copiés sont entièrement expurgés : SSID, BSSID,
+    MAC, UUID, identifiants utilisateur, hôtes/URL du broker et valeurs
+    sensibles des payloads sont remplacés par des jetons propres à la session ;
+  - `adb logcat` est nettoyé dans les builds debug et release ;
+  - un build local `dev` (`org.localpairer.dev`, jamais distribué) permet de
+    voir les identifiants bruts dans logcat ; le journal copiable reste nettoyé ;
+  - ajout au journal copiable de l'identité BLE, de la liste Wi-Fi tokenisée,
+    des échecs mDNS et des exceptions HTTP/TLS/BLE.
+- **Tests**
+  - tests unitaires et instrumentés de l'expurgation, des jetons de session,
+    des résumés de payload et des erreurs.
+
 ## 2.5.0
 
 - **Verrouillage biométrique**
