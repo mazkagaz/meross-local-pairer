@@ -8,7 +8,7 @@ Application Android qui configure un appareil Meross pour qu'il se connecte à
 un broker MQTT local au lieu du cloud Meross. Elle est utilisée une seule fois,
 lors de l'appairage ; ensuite Home Assistant pilote l'appareil localement.
 
-**Version stable 2.5.0.** Elle gère l'appairage Wi-Fi classique et l'appairage
+**Version stable 2.5.1.** Elle gère l'appairage Wi-Fi classique et l'appairage
 **Bluetooth LE** des appareils qui exposent une publicité `MRBL_…` — par
 exemple les MRS100 récents, dont l'AP Wi-Fi n'est pas ouvert sans confirmation
 BLE. Avec le broker **1.2.1 ou plus récent**, l'application se connecte exclusivement en
@@ -44,7 +44,7 @@ Appareil Meross ──MQTT/TLS──> add-on Meross Local Broker ──API/MQTT�
 
 | Brique | Version actuelle | Remarques |
 |---|---|---|
-| Meross Local Pairer | 2.5.0 | HTTPS 2004 uniquement |
+| Meross Local Pairer | 2.5.1 | HTTPS 2004 uniquement |
 | Meross Local Broker | 1.7.16 | minimum 1.2.1 ; 1.4.8+ pour le profil MRS100 `2026.11.4` |
 | Meross Local Cloud | 4.0.9 | minimum 3.0.0-beta.3 pour un Unbind immédiat |
 

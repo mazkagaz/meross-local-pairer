@@ -2,7 +2,7 @@
 
 **Last verified:** 2026-12-02
 
-**Current version:** 2.5.0
+**Current version:** 2.5.1
 
 ## Déjà livré
 
@@ -15,7 +15,7 @@ Cette section est une synthèse. L’historique exhaustif reste dans le changelo
 - durcissement du cycle de vie BLE et des callbacks asynchrones ;
 - validation Wi-Fi multi-BSSID et refus du fail-open ;
 - CI Android, tests unitaires et couverture JaCoCo ;
-- releases jusqu’à **2.5.0**.
+- releases jusqu’à **2.5.1**.
 
 Voir [le changelog](../CHANGELOG.md) et les [releases](https://github.com/mazkagaz/meross-local-pairer/releases).
 
@@ -30,7 +30,7 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 | BLE lifecycle hardening | done | Callback/lifecycle cleanup and reconnection | Covered by Android tests |
 | F-Droid distribution | deferred | Resubmit the pairer recipe after 2027-02-15 with the latest-only recipe | Previous MR closed |
 | Device-family validation | in-progress | MRS100 is the reference; other families need testers | Open an issue with model/firmware |
-| Pairing log obfuscation | in-progress | Complete redaction of copied pairing logs before tester collection | Structured events and per-session HMAC tokens; copied logs always sanitized; debug/release logcat sanitized; raw identifiers only in the local `dev` build (`org.localpairer.dev`, never distributed). Validation: unit and instrumented tests, `assembleDev` |
+| Pairing log obfuscation | done | Complete redaction of copied pairing logs before tester collection | Structured events and per-session HMAC tokens; copied logs always sanitized; debug/release logcat sanitized; raw identifiers only in the local `dev` build (`org.localpairer.dev`, never distributed). Validation: [#56](https://github.com/mazkagaz/meross-local-pairer/pull/56), unit and instrumented tests, `assembleDev` |
 | Test suite review | done | Complete audit of unit, functional, E2E and CI gates | [Report](https://github.com/mazkagaz/meross-local-broker/blob/main/docs/testing/TEST-REVIEW.md) |
 
 ## Test review actions
