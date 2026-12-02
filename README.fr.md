@@ -16,12 +16,14 @@ BLE. Avec le broker **1.2.1 ou plus récent**, l'application se connecte exclusi
 (`fdroid/org.localpairer.yml`) ; l'application n'apparaîtra dans F-Droid
 qu'après acceptation de la merge request dans `fdroiddata`.
 
-Le MRS100 sert de référence de test ; l'application doit rester compatible
-avec les autres appareils Meross pris en charge par le pairer local et les
-familles du catalogue broker. **Toutes les familles ont besoin de testeurs sur
-matériel réel** : ouvrez une issue en précisant le modèle, le firmware et les
-fonctions qui marchent ou non. Les demandes d'intégration spécifiques sont
-bienvenues.
+## Flux d'appairage supportés
+
+Le pairer est indépendant du modèle : l'appairage Wi-Fi AP et l'appairage
+Bluetooth LE `MRBL_…` sont supportés et validés sur matériel réel, avec le
+MRS100 comme appareil de référence. Les profils et entités des appareils sont
+gérés par le broker et l'intégration ; voir la
+[matrice des appareils supportés](https://github.com/mazkagaz/meross-local-broker/blob/main/docs/SUPPORT.fr.md).
+Le MRS100 n'est pas le seul appareil supporté.
 
 ## Les trois briques du montage
 
