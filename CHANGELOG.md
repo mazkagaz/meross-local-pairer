@@ -1,4 +1,4 @@
-## Unreleased
+## 2.5.1
 
 - **Diagnostics**
   - les journaux d'appairage copiés sont entièrement expurgés : SSID, BSSID,
