@@ -311,7 +311,10 @@ public class ScanDevicesFragment extends Fragment {
                 LinearLayout.LayoutParams.WRAP_CONTENT));
         bleDevicesContainer.setVisibility(View.VISIBLE);
         bleSectionTitle.setVisibility(View.VISIBLE);
-        PairingLog.log("ble", "found " + name + " " + device.getAddress());
+        PairingLog.event("ble", "found")
+                .sensitive("name", PairingLog.SensitiveKind.DEVICE_NAME, name)
+                .sensitive("mac", PairingLog.SensitiveKind.MAC, device.getAddress())
+                .log();
     }
 
     private final MerossBleClient.Callback bleScanCallback = new MerossBleClient.Callback() {
@@ -330,7 +333,9 @@ public class ScanDevicesFragment extends Fragment {
 
         @Override
         public void onError(String message) {
-            PairingLog.log("ble", "scan error: " + message);
+            PairingLog.event("ble", "scan error")
+                    .field("detail", message)
+                    .log();
         }
 
         @Override
@@ -592,10 +597,15 @@ public class ScanDevicesFragment extends Fragment {
         for (int i = 0; i < rawLimit; i++) {
             ScanResult r = wifiNetworks.get(i);
             if (raw.length() > 0) raw.append(", ");
-            raw.append(r.SSID).append('/').append(r.BSSID);
+            raw.append(PairingLog.sensitive(PairingLog.SensitiveKind.SSID, r.SSID).safe())
+                    .append('/')
+                    .append(PairingLog.sensitive(PairingLog.SensitiveKind.BSSID, r.BSSID).safe());
         }
         if (wifiNetworks.size() > rawLimit) raw.append(", ...");
-        PairingLog.log("scan", "raw scan " + wifiNetworks.size() + " AP(s): " + raw);
+        PairingLog.event("scan", "raw scan")
+                .field("count", wifiNetworks.size())
+                .field("aps", raw.toString())
+                .log();
 
         // Only filter access points that match the Meross
         ArrayList<ScanResult> data = new ArrayList<>();
@@ -620,9 +630,14 @@ public class ScanDevicesFragment extends Fragment {
         StringBuilder found = new StringBuilder();
         for (ScanResult r : data) {
             if (found.length() > 0) found.append(", ");
-            found.append(r.SSID).append('/').append(r.BSSID);
+            found.append(PairingLog.sensitive(PairingLog.SensitiveKind.SSID, r.SSID).safe())
+                    .append('/')
+                    .append(PairingLog.sensitive(PairingLog.SensitiveKind.BSSID, r.BSSID).safe());
         }
-        PairingLog.log("scan", "found " + data.size() + " Meross AP(s): " + found);
+        PairingLog.event("scan", "found Meross APs")
+                .field("count", data.size())
+                .field("aps", found.toString())
+                .log();
 
         String scanTime;
         synchronized (scanTimeFormat) {
@@ -720,8 +735,11 @@ public class ScanDevicesFragment extends Fragment {
                     pairActivityViewModel.resetPairingState();
                     MerossDeviceAp targetAp = new MerossDeviceAp(sr.SSID,sr.BSSID);
                     pairActivityViewModel.setMerossPairingAp(targetAp);
-                    PairingLog.log("scan", "selected SSID=" + sr.SSID + " BSSID=" + sr.BSSID
-                            + " RSSI=" + sr.level);
+                    PairingLog.event("scan", "selected")
+                            .sensitive("ssid", PairingLog.SensitiveKind.SSID, sr.SSID)
+                            .sensitive("bssid", PairingLog.SensitiveKind.BSSID, sr.BSSID)
+                            .field("rssi", sr.level)
+                            .log();
                     NavHostFragment
                             .findNavController(ScanDevicesFragment.this)
                             .navigate(R.id.action_scan_to_fetchDeviceInfo,null, new NavOptions.Builder().setEnterAnim(android.R.animator.fade_in).setExitAnim(android.R.animator.fade_out).build());

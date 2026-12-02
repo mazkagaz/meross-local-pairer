@@ -37,7 +37,22 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Debug builds are never distributed, but their logcat output is
+            // sanitized like a release build. Use the dev build type below
+            // when raw identifiers are needed for local diagnosis.
+            buildConfigField "boolean", "RAW_PAIRING_LOGS", "false"
+        }
+        dev {
+            initWith buildTypes.debug
+            applicationIdSuffix ".dev"
+            versionNameSuffix "-dev"
+            // Local diagnostic build only. Never publish these artifacts.
+            buildConfigField "boolean", "RAW_PAIRING_LOGS", "true"
+            matchingFallbacks = ['debug']
+        }
         release {
+            buildConfigField "boolean", "RAW_PAIRING_LOGS", "false"
             // Enables code shrinking, obfuscation, and optimization for only
             // your project's release build type.
             minifyEnabled true

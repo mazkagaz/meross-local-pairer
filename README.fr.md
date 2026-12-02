@@ -159,6 +159,21 @@ techniques, masqués par défaut :
 
 Le mode est mémorisé. Le désactiver ne supprime aucun réglage.
 
+## Journaux d'appairage et données sensibles
+
+Le journal copié depuis **Diagnostics d'appairage** est nettoyé avant de quitter
+l'appareil. Les SSID, BSSID, adresses MAC, UUID, identifiants utilisateur, hôtes
+et URL du broker ainsi que les valeurs sensibles des payloads sont remplacés
+par des jetons propres à la session (`t:…`) ; une même valeur garde le même jeton
+pendant une session, ce qui permet de corréler les événements. Effacer les
+journaux démarre une nouvelle session de jetons.
+
+`adb logcat` est nettoyé dans les builds debug et release. Un build local
+**dev** peut recopier les identifiants bruts dans logcat pour le diagnostic ; il
+utilise l'identifiant d'application `.dev`, n'est jamais distribué et son
+journal copiable reste nettoyé. Le construire avec `./gradlew assembleDev` ;
+l'installer avec `./gradlew installDev`.
+
 ## Appairage pas à pas
 
 1. Ouvrir Meross Local Pairer et accorder les permissions Wi-Fi et localisation.

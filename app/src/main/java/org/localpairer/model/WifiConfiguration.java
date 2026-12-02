@@ -19,8 +19,7 @@ public class WifiConfiguration {
         try{
             return Base64.encodeToString(clearWifiPassword.toString().getBytes("utf8"), Base64.NO_WRAP);
         } catch (UnsupportedEncodingException e) {
-            e.printStackTrace();
-            throw new RuntimeException("UTF8 unsupported");
+            throw new RuntimeException("UTF8 unsupported", e);
         }
     }
 }

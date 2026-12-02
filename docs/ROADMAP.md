@@ -1,6 +1,7 @@
 # Meross Local Pairer — Roadmap
 
-**Last verified:** 2026-12-01  
+**Last verified:** 2026-12-02
+
 **Current version:** 2.5.0
 
 ## Déjà livré
@@ -29,6 +30,7 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 | BLE lifecycle hardening | done | Callback/lifecycle cleanup and reconnection | Covered by Android tests |
 | F-Droid distribution | deferred | Resubmit the pairer recipe after 2027-02-15 with the latest-only recipe | Previous MR closed |
 | Device-family validation | in-progress | MRS100 is the reference; other families need testers | Open an issue with model/firmware |
+| Pairing log obfuscation | in-progress | Complete redaction of copied pairing logs before tester collection | Structured events and per-session HMAC tokens; copied logs always sanitized; debug/release logcat sanitized; raw identifiers only in the local `dev` build (`org.localpairer.dev`, never distributed). Validation: unit and instrumented tests, `assembleDev` |
 | Test suite review | done | Complete audit of unit, functional, E2E and CI gates | [Report](https://github.com/mazkagaz/meross-local-broker/blob/main/docs/testing/TEST-REVIEW.md) |
 
 ## Test review actions

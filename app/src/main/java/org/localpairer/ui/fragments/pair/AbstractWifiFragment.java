@@ -290,7 +290,10 @@ public abstract class AbstractWifiFragment extends Fragment {
                     continue;
                 }
                 // If we reach this part, it means we found a valid, consistent wifi configuration to be used.
-                Log.i(TAG, "Network configuration (" + conf.networkId + ") found for ssid " + ssid + ".");
+                Log.i(TAG, "Network configuration (" + conf.networkId
+                        + ") found for ssid "
+                        + PairingLog.sensitive(PairingLog.SensitiveKind.SSID, ssid).safe()
+                        + ".");
                 targetWifiConf = conf;
                 break;
             }
@@ -314,7 +317,9 @@ public abstract class AbstractWifiFragment extends Fragment {
         }
 
         // Disconnect from current network
-        Log.i(TAG, "Forcing disconnection/reconnection to the selected wifi " + targetWifiConf);
+        Log.i(TAG, "Forcing disconnection/reconnection to the selected wifi "
+                + PairingLog.sensitive(
+                        PairingLog.SensitiveKind.SSID, targetWifiConf.SSID).safe());
         mWifiManager.disconnect();
 
         // Start the timeout countdown
@@ -361,8 +366,10 @@ public abstract class AbstractWifiFragment extends Fragment {
                 if (requestId != mNetworkRequestId || mNetworkAttemptCompleted) {
                     return;
                 }
-                PairingLog.log("wifi", "requestNetwork unavailable for ssid=" + ssid
-                        + " bssid=" + bssid);
+                PairingLog.event("wifi", "requestNetwork unavailable")
+                        .sensitive("ssid", PairingLog.SensitiveKind.SSID, ssid)
+                        .sensitive("bssid", PairingLog.SensitiveKind.BSSID, bssid)
+                        .log();
                 mNetworkAttemptCompleted = true;
                 notifyWifiUnavailable();
             }
@@ -378,10 +385,16 @@ public abstract class AbstractWifiFragment extends Fragment {
                 if (requestId != mNetworkRequestId || mNetworkAttemptCompleted) {
                     return;
                 }
-                PairingLog.log("wifi", "network available " + network + " target=" + ssid + "/" + bssid);
+                PairingLog.event("wifi", "network available")
+                        .field("network", network)
+                        .sensitive("ssid", PairingLog.SensitiveKind.SSID, ssid)
+                        .sensitive("bssid", PairingLog.SensitiveKind.BSSID, bssid)
+                        .log();
                 if (!isTargetNetwork(network, ssid, bssid)) {
                     Log.w(TAG, "Ignoring network " + network + " because it is not "
-                            + ssid + "/" + bssid);
+                            + PairingLog.sensitive(PairingLog.SensitiveKind.SSID, ssid).safe()
+                            + "/"
+                            + PairingLog.sensitive(PairingLog.SensitiveKind.BSSID, bssid).safe());
                     PairingLog.log("wifi", "ignoring network: actual SSID/BSSID does not match target");
                     return;
                 }
@@ -393,8 +406,11 @@ public abstract class AbstractWifiFragment extends Fragment {
             }
         };
         mNetworkCallbackRegistered = true;
-        PairingLog.log("wifi", "requestNetwork ssid=" + ssid + " bssid=" + bssid
-                + " timeoutMs=" + timeout);
+        PairingLog.event("wifi", "requestNetwork")
+                .sensitive("ssid", PairingLog.SensitiveKind.SSID, ssid)
+                .sensitive("bssid", PairingLog.SensitiveKind.BSSID, bssid)
+                .field("timeoutMs", timeout)
+                .log();
         mConnectivityManager.requestNetwork(networkRequest, mNetworkCallback, timeout);
     }
 
@@ -413,7 +429,10 @@ public abstract class AbstractWifiFragment extends Fragment {
         WifiInfo wifiInfo = (WifiInfo) transportInfo;
         String connectedSsid = wifiInfo.getSSID();
         String connectedBssid = wifiInfo.getBSSID();
-        PairingLog.log("wifi", "actual network ssid=" + connectedSsid + " bssid=" + connectedBssid);
+        PairingLog.event("wifi", "actual network")
+                .sensitive("ssid", PairingLog.SensitiveKind.SSID, connectedSsid)
+                .sensitive("bssid", PairingLog.SensitiveKind.BSSID, connectedBssid)
+                .log();
         if (connectedSsid != null
                 && !connectedSsid.contains("unknown")
                 && !connectedSsid.contains("UNKNOWN")) {
@@ -552,10 +571,15 @@ public abstract class AbstractWifiFragment extends Fragment {
                     Log.w(TAG, "Connected SSID is null.");
                     return;
                 } else
-                    Log.i(TAG, "WifiState updated. Connected:  " + networkInfo.isConnected() + ", SSID: " + connectedSsid);
+                    Log.i(TAG, "WifiState updated. Connected:  "
+                            + networkInfo.isConnected() + ", SSID: "
+                            + PairingLog.sensitive(
+                                    PairingLog.SensitiveKind.SSID, connectedSsid).safe());
 
                 if (networkInfo.getType() == ConnectivityManager.TYPE_WIFI && networkInfo.isConnected()) {
-                    Log.i(TAG, "WifiState updated. Current SSID: " + connectedSsid);
+                    Log.i(TAG, "WifiState updated. Current SSID: "
+                            + PairingLog.sensitive(
+                                    PairingLog.SensitiveKind.SSID, connectedSsid).safe());
 
                     String quotedSsid = "\"" + mTargetSsid + "\"";
                     if (quotedSsid.compareTo(connectedSsid) == 0) {

@@ -60,11 +60,17 @@ public final class NetworkPolicy {
                         + " for Meross Local Pairer?")
                 .setPositiveButton("Allow this network", (dialog, which) -> {
                     AllowedWifiNetworks.add(activity, network.ssid, network.bssid);
-                    PairingLog.log("network", "allowed " + network.ssid + "/" + network.bssid);
+                    PairingLog.event("network", "allowed")
+                            .sensitive("ssid", PairingLog.SensitiveKind.SSID, network.ssid)
+                            .sensitive("bssid", PairingLog.SensitiveKind.BSSID, network.bssid)
+                            .log();
                     onAllowed.run();
                 })
                 .setNegativeButton("Cancel", (dialog, which) ->
-                        PairingLog.log("network", "blocked " + network.ssid + "/" + network.bssid))
+                        PairingLog.event("network", "blocked")
+                                .sensitive("ssid", PairingLog.SensitiveKind.SSID, network.ssid)
+                                .sensitive("bssid", PairingLog.SensitiveKind.BSSID, network.bssid)
+                                .log())
                 .show();
     }
 }

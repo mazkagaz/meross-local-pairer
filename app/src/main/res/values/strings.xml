@@ -117,6 +117,7 @@
     <string name="text_tls_pin_none">TLS pin: none</string>
     <string name="action_reset_tls_pin">Reset pinned broker certificate</string>
     <string name="action_enable_pairing_logs">Enable pairing logs</string>
+    <string name="action_enable_pairing_logs_dev">Enable pairing logs (dev: raw identifiers in logcat only)</string>
     <string name="action_copy_pairing_logs">Copy pairing logs</string>
     <string name="action_clear_pairing_logs">Clear pairing logs</string>
     <string name="label_device_name">Device Name</string>
