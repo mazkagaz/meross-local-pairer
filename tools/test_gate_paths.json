@@ -2,21 +2,97 @@
   "rules": [
     {
       "name": "pairer-app",
-      "include": ["app/src/main/*"],
+      "include": [
+        "app/src/main/*"
+      ],
       "unit": true,
-      "functional": true
+      "functional": true,
+      "test_link": true
     },
     {
       "name": "pairer-merosslib",
-      "include": ["merosslib/src/main/*"],
+      "include": [
+        "merosslib/src/main/*"
+      ],
       "unit": true,
-      "functional": true
+      "functional": true,
+      "test_link": true
     }
   ],
   "unit_tests": {
-    "include": ["app/src/test/*", "merosslib/src/test/*"]
+    "include": [
+      "app/src/test/*",
+      "merosslib/src/test/*"
+    ]
   },
   "functional_tests": {
-    "include": ["app/src/androidTest/*", "merosslib/src/androidTest/*"]
+    "include": [
+      "app/src/androidTest/*",
+      "merosslib/src/androidTest/*"
+    ]
+  },
+  "module_links": {
+    "rules": [
+      {
+        "source": "app/src/main/**/*.java",
+        "tests": [
+          "app/src/test/**/{stem}*Test.java",
+          "app/src/androidTest/**/{stem}*Test.java"
+        ]
+      },
+      {
+        "source": "merosslib/src/main/**/*.java",
+        "tests": [
+          "merosslib/src/test/**/{stem}*Test.java"
+        ]
+      }
+    ],
+    "overrides": [
+      {
+        "source": "app/src/main/java/org/localpairer/PairerApplication.java",
+        "tests": [
+          "app/src/test/**/AppLaunchTest.java",
+          "app/src/androidTest/**/AppLaunchInstrumentedTest.java"
+        ]
+      },
+      {
+        "source": "app/src/main/java/org/localpairer/MainActivity.java",
+        "tests": [
+          "app/src/test/**/AppLaunchTest.java",
+          "app/src/androidTest/**/AppLaunchInstrumentedTest.java"
+        ]
+      },
+      {
+        "source": "app/src/main/java/org/localpairer/SplashActivity.java",
+        "tests": [
+          "app/src/test/**/AppLaunchTest.java",
+          "app/src/androidTest/**/AppLaunchInstrumentedTest.java"
+        ]
+      },
+      {
+        "source": "merosslib/src/main/java/org/localpairer/merosslib/TlsPolicy.java",
+        "tests": [
+          "merosslib/src/test/**/PinnedHttpsTest.java"
+        ]
+      },
+      {
+        "source": "merosslib/src/main/java/org/localpairer/merosslib/Utils.java",
+        "tests": [
+          "merosslib/src/test/**/ProtocolTest.java"
+        ]
+      },
+      {
+        "source": "merosslib/src/main/java/org/localpairer/merosslib/model/protocol/*.java",
+        "tests": [
+          "merosslib/src/test/**/ProtocolTest.java"
+        ]
+      },
+      {
+        "source": "merosslib/src/main/java/org/localpairer/merosslib/model/http/*.java",
+        "tests": [
+          "merosslib/src/test/**/MerossHttpClientTest.java"
+        ]
+      }
+    ]
   }
 }
