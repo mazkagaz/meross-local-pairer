@@ -253,8 +253,9 @@ jobs:
           echo "::error file=docs/ROADMAP.md::Update docs/ROADMAP.md or add Roadmap: none to the PR body."
           exit 1
 
-  gate:
-    name: CI
+  # Aggregate validation jobs so the final CI gate has a single input.
+  quality:
+    name: Quality
     needs: [changes, version, build, docs, workflow, meta, android-smoke, feature-tests, roadmap]
     if: always()
     runs-on: ubuntu-latest
@@ -301,3 +302,16 @@ jobs:
             echo "| feature-tests | ${{ needs.feature-tests.result }} |"
             echo "| roadmap | ${{ needs.roadmap.result }} |"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  gate:
+    name: CI
+    needs: [quality]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require the validation aggregator to succeed
+        run: |
+          if [ "${{ needs.quality.result }}" != "success" ]; then
+            echo "CI job result: ${{ needs.quality.result }}" >&2
+            exit 1
+          fi
