@@ -1,6 +1,6 @@
 # Meross Local Pairer — Roadmap
 
-**Last verified:** 2026-12-02
+**Last verified:** 2026-12-03
 
 **Current version:** 2.5.1
 
@@ -38,7 +38,7 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 | ID | Priority | Status | Scope | Validation / notes |
 |---|---|---|---|---|
 | T-P1 | P0 | planned | Raise the JaCoCo floor progressively | Current 21.9 % lines / 15.7 % branches |
-| T-P2 | P0 | planned | Strengthen the feature-test gate | Path-only gate; no coverage or module link |
+| T-P2 | P0 | done | Strengthen the feature-test gate | Module-to-test table enforced for app and merosslib sources; path-only test-file check removed |
 | T-P3 | P1 | planned | Cover pairing, BLE, TLS and secure storage | UI, storage and BLE error paths are under-covered |
 | T-P4 | P1 | planned | Define a real-device validation matrix | Instrumented tests run on an emulator only |
 | T-P5 | P1 | planned | Run tests after merge on `main`, or add a merge queue | Build and emulator jobs run on PR/schedule only |
