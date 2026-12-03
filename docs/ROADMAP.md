@@ -41,7 +41,7 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 | T-P2 | P0 | done | Strengthen the feature-test gate | Module-to-test table enforced for app and merosslib sources; path-only test-file check removed |
 | T-P3 | P1 | planned | Cover pairing, BLE, TLS and secure storage | UI, storage and BLE error paths are under-covered |
 | T-P4 | P1 | planned | Define a real-device validation matrix | Instrumented tests run on an emulator only |
-| T-P5 | P1 | planned | Run tests after merge on `main`, or add a merge queue | Build and emulator jobs run on PR/schedule only |
+| T-P5 | P1 | done | Run tests after merge on `main`, or add a merge queue | Covered by PR/schedule checks plus `main` protection (`strict`, admins enforced, no force push); no post-merge duplicate |
 | T-P6 | P2 | planned | Document emulator limits and brittle tests | Real-device pairing remains manual |
 
 ## Rules
