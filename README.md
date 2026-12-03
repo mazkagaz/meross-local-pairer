@@ -18,11 +18,11 @@ after the merge request in `fdroiddata` is accepted.
 ## Supported pairing flows
 
 The pairer is model-agnostic: classic Wi-Fi AP pairing and Bluetooth LE
-`MRBL_…` pairing are supported and validated on real hardware, with the MRS100
-as the reference device. Device profiles and entities are handled by the broker
-and integration catalogs; see the
+`MRBL_…` pairing are supported and validated on real hardware. The MRS100 is
+the reference device, and the MSS510XR has also been validated in real pairing.
+Device profiles and entities are handled by the broker and integration
+catalogs; see the
 [supported-device matrix](https://github.com/mazkagaz/meross-local-broker/blob/main/docs/SUPPORT.md).
-The MRS100 is not the only supported device.
 
 ## The three building blocks
 
@@ -44,8 +44,8 @@ Meross device ──MQTT/TLS──> Meross Local Broker add-on ──API/MQTT─
 | Component | Current version | Notes |
 | --- | --- | --- |
 | Meross Local Pairer | 2.5.1 | HTTPS 2004 only |
-| Meross Local Broker | 1.7.16 | minimum 1.2.1; 1.4.8+ for the MRS100 `2026.11.4` profile |
-| Meross Local Cloud | 4.0.9 | minimum 3.0.0-beta.3 for immediate Unbind |
+| Meross Local Broker | 1.9.1 | minimum 1.2.1; 1.4.8+ for the MRS100 `2026.11.4` profile |
+| Meross Local Cloud | 4.1.1 | minimum 3.0.0-beta.3 for immediate Unbind |
 
 ## Downloading the app
 
