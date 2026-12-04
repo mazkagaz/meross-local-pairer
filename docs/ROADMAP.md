@@ -29,7 +29,7 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 | Biometric lock and secure storage | done | Android Keystore, CryptoObject flow | Tested on a real phone |
 | BLE lifecycle hardening | done | Callback/lifecycle cleanup and reconnection | Covered by Android tests |
 | F-Droid distribution | deferred | Resubmit the pairer recipe after 2027-02-15 with the latest-only recipe | Previous MR closed |
-| Device-family validation | in-progress | MRS100 is the reference; MSS510XR validated; other families need testers | Open an issue with model/firmware |
+| Device-family validation | in-progress | MRS100 is the reference; MSS510XR validated; MSS510X and MSG100 reported working; other families need testers | Open an issue with model/firmware |
 | Pairing log obfuscation | done | Complete redaction of copied pairing logs before tester collection | Structured events and per-session HMAC tokens; copied logs always sanitized; debug/release logcat sanitized; raw identifiers only in the local `dev` build (`org.localpairer.dev`, never distributed). Validation: [#56](https://github.com/mazkagaz/meross-local-pairer/pull/56), unit and instrumented tests, `assembleDev` |
 | Test suite review | done | Complete audit of unit, functional, E2E and CI gates | [Report](https://github.com/mazkagaz/meross-local-broker/blob/main/docs/testing/TEST-REVIEW.md) |
 
