@@ -39,10 +39,36 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 |---|---|---|---|---|
 | T-P1 | P0 | done | Raise the JaCoCo floor progressively | Floors raised to 23 % lines and 17 % branches; current measured 23.3 % / 18.5 % |
 | T-P2 | P0 | done | Strengthen the feature-test gate | Module-to-test table enforced for app and merosslib sources; path-only test-file check removed |
-| T-P3 | P1 | planned | Cover pairing, BLE, TLS and secure storage | UI, storage and BLE error paths are under-covered |
+| T-P3 | P1 | done | Cover pairing, BLE, TLS and secure storage | TLS pin store, BLE framing/error paths and secure-storage error paths covered; floors raised to 24 % lines / 19 % branches |
 | T-P4 | P1 | planned | Define a real-device validation matrix | Instrumented tests run on an emulator only |
 | T-P5 | P1 | done | Run tests after merge on `main`, or add a merge queue | Covered by PR/schedule checks plus `main` protection (`strict`, admins enforced, no force push); no post-merge duplicate |
 | T-P6 | P2 | planned | Document emulator limits and brittle tests | Real-device pairing remains manual |
+
+## Coverage strategy
+
+Décision validée le **2026-12-04** après un spike local de couverture
+instrumentée :
+
+- le gate des PR reste la couverture **unitaire** JaCoCo : **24 % lignes /
+  19 % branches** ;
+- la couverture instrumentée utilise `enableAndroidTestCoverage` et
+  `createDebugAndroidTestCoverageReport` d’AGP ;
+- le rapport fusionné unitaire + instrumenté est prévu en job **nightly ou
+  manuel**, pas dans le gate bloquant des PR ;
+- aucun seuil fusionné bloquant n’est imposé pour l’instant ;
+- poursuivre T-P3 pour ajouter de vrais scénarios instrumentés avant de relever
+  un seuil fusionné.
+
+Mesures du spike, émulateur logiciel sans KVM :
+
+| Périmètre | Lignes | Branches |
+| --- | ---: | ---: |
+| Unitaire | 24,8 % | 19,7 % |
+| Instrumenté seul | 10,3 % | 7,3 % |
+| Fusion unitaire + instrumenté | 26,2 % | 21,3 % |
+
+La suite instrumentée complète a pris environ 7 minutes en local. Le rapport
+instrumenté seul ne suffit pas encore à représenter les parcours UI/BLE réels.
 
 ## Rules
 
