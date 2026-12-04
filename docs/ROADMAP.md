@@ -37,7 +37,7 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 
 | ID | Priority | Status | Scope | Validation / notes |
 |---|---|---|---|---|
-| T-P1 | P0 | planned | Raise the JaCoCo floor progressively | Current 21.9 % lines / 15.7 % branches |
+| T-P1 | P0 | done | Raise the JaCoCo floor progressively | Floors raised to 23 % lines and 17 % branches; current measured 23.3 % / 18.5 % |
 | T-P2 | P0 | done | Strengthen the feature-test gate | Module-to-test table enforced for app and merosslib sources; path-only test-file check removed |
 | T-P3 | P1 | planned | Cover pairing, BLE, TLS and secure storage | UI, storage and BLE error paths are under-covered |
 | T-P4 | P1 | planned | Define a real-device validation matrix | Instrumented tests run on an emulator only |
