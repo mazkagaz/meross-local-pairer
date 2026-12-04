@@ -125,12 +125,17 @@ tasks.register("jacocoTestCoverageVerification", JacocoCoverageVerification) {
     executionData.setFrom(fileTree("$buildDir/jacoco/testDebugUnitTest.exec"))
     violationRules {
         rule {
-            // Baseline only: fail if coverage drops below the current floor.
-            // Raise this value as the UI and storage tests grow.
+            // Raise these floors as UI, storage and pairing tests grow.
+            // JaCoCo reports must stay above the verified baselines.
             limit {
                 counter = "LINE"
                 value = "COVEREDRATIO"
-                minimum = 0.21
+                minimum = 0.23
+            }
+            limit {
+                counter = "BRANCH"
+                value = "COVEREDRATIO"
+                minimum = 0.17
             }
         }
     }

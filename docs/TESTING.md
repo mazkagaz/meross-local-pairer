@@ -20,3 +20,13 @@ strategy documents:
 
 - https://github.com/mazkagaz/meross-local-broker/blob/main/docs/testing/TESTING.md
 - https://github.com/mazkagaz/meross-local-cloud/blob/main/docs/testing/STRATEGY.md
+
+## Coverage floors
+
+`jacocoTestCoverageVerification` now enforces:
+
+- **23 %** line coverage;
+- **17 %** branch coverage.
+
+The measured baseline is **23.3 % lines / 18.5 % branches**. Raise the floors as
+UI, storage and pairing tests grow.
