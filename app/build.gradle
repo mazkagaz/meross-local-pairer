@@ -130,12 +130,12 @@ tasks.register("jacocoTestCoverageVerification", JacocoCoverageVerification) {
             limit {
                 counter = "LINE"
                 value = "COVEREDRATIO"
-                minimum = 0.23
+                minimum = 0.24
             }
             limit {
                 counter = "BRANCH"
                 value = "COVEREDRATIO"
-                minimum = 0.17
+                minimum = 0.19
             }
         }
     }
