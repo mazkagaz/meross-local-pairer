@@ -20,6 +20,7 @@ after the merge request in `fdroiddata` is accepted.
 The pairer is model-agnostic: classic Wi-Fi AP pairing and Bluetooth LE
 `MRBL_…` pairing are supported and validated on real hardware. The MRS100 is
 the reference device, and the MSS510XR has also been validated in real pairing.
+The MSS510X and MSG100 have been reported working by a community user.
 Device profiles and entities are handled by the broker and integration
 catalogs; see the
 [supported-device matrix](https://github.com/mazkagaz/meross-local-broker/blob/main/docs/SUPPORT.md).

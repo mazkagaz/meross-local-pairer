@@ -21,6 +21,7 @@ qu'après acceptation de la merge request dans `fdroiddata`.
 Le pairer est indépendant du modèle : l'appairage Wi-Fi AP et l'appairage
 Bluetooth LE `MRBL_…` sont supportés et validés sur matériel réel. Le MRS100
 est l'appareil de référence ; le MSS510XR a également été validé en appairage
+réel. Le MSS510X et le MSG100 ont été signalés fonctionnels par un utilisateur
 réel. Les profils et entités des appareils sont gérés par le broker et
 l'intégration ; voir la
 [matrice des appareils supportés](https://github.com/mazkagaz/meross-local-broker/blob/main/docs/SUPPORT.fr.md).
