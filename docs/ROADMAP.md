@@ -53,11 +53,13 @@ instrumentée :
   19 % branches** ;
 - la couverture instrumentée utilise `enableAndroidTestCoverage` et
   `createDebugAndroidTestCoverageReport` d’AGP ;
-- le rapport fusionné unitaire + instrumenté est prévu en job **nightly ou
-  manuel**, pas dans le gate bloquant des PR ;
+- le rapport fusionné unitaire + instrumenté est produit par le workflow
+  **Merged coverage** (`coverage.yaml`), nightly et manuel, hors gate PR ;
 - aucun seuil fusionné bloquant n’est imposé pour l’instant ;
 - poursuivre T-P3 pour ajouter de vrais scénarios instrumentés avant de relever
-  un seuil fusionné.
+  un seuil fusionné ;
+- job implémenté dans `.github/workflows/coverage.yaml` (nightly + manuel),
+  rapport XML/HTML et résumé sans seuil bloquant.
 
 Mesures du spike, émulateur logiciel sans KVM :
 

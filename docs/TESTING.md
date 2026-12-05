@@ -31,6 +31,21 @@ strategy documents:
 The measured baseline is **24.8 % lines / 19.7 % branches**. Raise the floors as
 UI, storage and pairing tests grow.
 
+## Merged coverage job
+
+`.github/workflows/coverage.yaml` runs nightly and on manual dispatch:
+
+1. unit tests with `testDebugUnitTest` + JaCoCo;
+2. instrumented tests on an API 35 emulator with
+   `-PinstrumentedCoverage=true`;
+3. the `jacocoMergedCoverageReport` task, merging
+   `testDebugUnitTest.exec` and the instrumented `coverage.ec` files;
+4. XML/HTML reports and the step-summary percentages.
+
+It is **informational only**: no merged threshold is enforced. The blocking PR
+gate remains the unit coverage floors above. The report is uploaded as
+`merged-coverage-reports` and also drives the nightly coverage trend.
+
 ## Emulator limits
 
 The instrumented suite runs on a software Android emulator (without KVM in

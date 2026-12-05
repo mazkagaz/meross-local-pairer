@@ -1,0 +1,77 @@
+name: Merged coverage
+
+on:
+  schedule:
+    # Nightly, after the regular CI window.
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  merged-coverage:
+    name: Unit + instrumented coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-android
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run unit and instrumented tests with merged coverage
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: ./gradlew -PinstrumentedCoverage=true jacocoMergedCoverageReport --stacktrace
+
+      - name: Verify merged coverage inputs
+        run: |
+          test -f app/build/jacoco/testDebugUnitTest.exec
+          test -n "$(find app/build/outputs/code_coverage/debugAndroidTest/connected -name coverage.ec -print -quit)"
+
+      - name: Summarize merged coverage
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import os
+          import xml.etree.ElementTree as ET
+
+          path = "app/build/reports/jacoco/jacocoMergedCoverageReport/jacocoMergedCoverageReport.xml"
+          root = ET.parse(path).getroot()
+          counters = {counter.attrib["type"]: counter
+                      for counter in root.findall("counter")}
+
+          def percent(kind):
+              counter = counters[kind]
+              covered = int(counter.attrib["covered"])
+              missed = int(counter.attrib["missed"])
+              return 100.0 * covered / (covered + missed)
+
+          print("### Merged unit + instrumented coverage")
+          print()
+          print("| Counter | Coverage |")
+          print("|---|---:|")
+          print(f"| Lines | {percent('LINE'):.2f} % |")
+          print(f"| Branches | {percent('BRANCH'):.2f} % |")
+          print()
+          print("Informational only: no merged threshold is enforced.")
+          PY
+
+      - name: Upload merged coverage reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: merged-coverage-reports
+          path: |
+            app/build/reports/jacoco/jacocoMergedCoverageReport
+            app/build/reports/androidTests/connected
+            app/build/outputs/code_coverage/debugAndroidTest/connected
+          if-no-files-found: error
