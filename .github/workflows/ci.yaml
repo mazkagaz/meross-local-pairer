@@ -123,6 +123,11 @@ jobs:
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with:
+          name: unit-test-results
+          path: app/build/test-results/testDebugUnitTest
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
           name: jacoco-reports
           path: app/build/reports/jacoco
           if-no-files-found: error
