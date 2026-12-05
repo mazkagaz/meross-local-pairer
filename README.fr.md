@@ -46,7 +46,7 @@ Appareil Meross ──MQTT/TLS──> add-on Meross Local Broker ──API/MQTT�
 | Brique | Version actuelle | Remarques |
 |---|---|---|
 | Meross Local Pairer | 2.5.1 | HTTPS 2004 uniquement |
-| Meross Local Broker | 1.10.1 | minimum 1.2.1 ; 1.4.8+ pour l'entité Position MRS100 ; 1.9.2 pour les règles d'heure actives ; 1.9.3 pour le secret Local Agent persistant ; 1.10.0 pour Debian trixie et les services non-root ; 1.10.1 pour les logs courants complets |
+| Meross Local Broker | 1.10.2 | minimum 1.2.1 ; 1.4.8+ pour l'entité Position MRS100 ; 1.9.2 pour les règles d'heure actives ; 1.9.3 pour le secret Local Agent persistant ; 1.10.0 pour Debian trixie et les services non-root ; 1.10.2 pour la sérialisation TLS du Local Agent ; 1.10.1 pour les logs courants complets |
 | Meross Local Cloud | 4.1.1 | minimum 3.0.0-beta.3 pour un Unbind immédiat |
 
 ## Télécharger l'application
