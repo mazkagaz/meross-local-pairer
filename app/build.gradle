@@ -6,6 +6,8 @@ import org.gradle.testing.jacoco.tasks.JacocoCoverageVerification
 
 def fdroidBuild = project.hasProperty('fdroidBuild') &&
         project.property('fdroidBuild').toString().toBoolean()
+def instrumentedCoverage = project.hasProperty('instrumentedCoverage') &&
+        project.property('instrumentedCoverage').toString().toBoolean()
 
 android {
 
@@ -42,6 +44,8 @@ android {
             // sanitized like a release build. Use the dev build type below
             // when raw identifiers are needed for local diagnosis.
             buildConfigField "boolean", "RAW_PAIRING_LOGS", "false"
+            // Instrumented coverage is opt-in so normal PR builds stay fast.
+            enableAndroidTestCoverage = instrumentedCoverage
         }
         dev {
             initWith buildTypes.debug
@@ -139,6 +143,31 @@ tasks.register("jacocoTestCoverageVerification", JacocoCoverageVerification) {
             }
         }
     }
+}
+
+tasks.register("jacocoMergedCoverageReport", JacocoReport) {
+    // Nightly/manual only: opt in with -PinstrumentedCoverage=true.
+    dependsOn "testDebugUnitTest"
+    if (instrumentedCoverage) {
+        dependsOn "createDebugAndroidTestCoverageReport"
+    }
+    doFirst {
+        if (!instrumentedCoverage) {
+            throw new GradleException(
+                    "jacocoMergedCoverageReport requires -PinstrumentedCoverage=true")
+        }
+    }
+    reports {
+        xml.required = true
+        html.required = true
+    }
+    classDirectories.setFrom(jacocoClasses)
+    sourceDirectories.setFrom(files("src/main/java"))
+    executionData.setFrom(
+            fileTree("$buildDir/jacoco/testDebugUnitTest.exec"),
+            fileTree("$buildDir/outputs/code_coverage/debugAndroidTest/connected") {
+                include "**/coverage.ec"
+            })
 }
 
 dependencies {
