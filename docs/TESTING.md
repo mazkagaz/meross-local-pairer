@@ -30,3 +30,58 @@ strategy documents:
 
 The measured baseline is **24.8 % lines / 19.7 % branches**. Raise the floors as
 UI, storage and pairing tests grow.
+
+## Emulator limits
+
+The instrumented suite runs on a software Android emulator (without KVM in
+CI). A green run is useful, but it is **not** a real pairing validation.
+
+What the emulator does not reproduce:
+
+- a real Wi-Fi AP / provisioning mode, the device joining the network, and
+  multi-BSSID or fail-open behaviour;
+- a real Bluetooth LE peripheral, GATT notifications, encryption timing and
+  reconnection after the device disappears;
+- a hardware-backed Android Keystore (TEE/StrongBox) and a real biometric
+  prompt;
+- the broker's real CA and certificate-pin mismatch/reset flow;
+- OEM background restrictions, rotation, process death and lifecycle timing;
+- real Meross firmware quirks and network latency.
+
+Consequences:
+
+- `HttpClientInstrumentedTest` uses `MockWebServer` and a permissive hostname
+  verifier: it validates request parsing and TLS-policy wiring, not the real
+  broker pin;
+- `SecureStore*Test` and `BiometricLock*Test` validate the application API and
+  failure paths, but the emulator Keystore is software-backed and biometric
+  unlock is simulated;
+- BLE tests use frames and fakes; they do not prove discovery or provisioning
+  against a real `MRBL_…` device;
+- Activity/Robolectric tests prove launch and lifecycle wiring, not a complete
+  pairing flow.
+
+The real-device matrix remains **T-P4** and is manual. At minimum it must cover
+AP pairing, BLE pairing, TLS pin mismatch/reset, lock/unlock and secure-store
+persistence across process death, multi-BSSID Wi-Fi, and a broker restart.
+
+## Brittle or environment-dependent tests
+
+These tests are intentionally kept, but they are change detectors rather than
+behavioural proof:
+
+- Robolectric/activity tests (`AppLaunchTest`, `PairActivityTest`,
+  `UiLifecycleTest`, `AppLaunchInstrumentedTest`): launch/lifecycle wiring;
+- `HttpClientInstrumentedTest`: `MockWebServer`, not a real broker;
+- `SecureStore*Test`, `BiometricLock*Test`: software Keystore and simulated
+  biometric;
+- BLE frame/protocol tests: fixture-driven, no real GATT timing;
+- redaction tests: exact structured tokens and formatting are asserted, so an
+  intentional format change requires updating the expected strings.
+
+Tests that branch on `Build.VERSION.SDK_INT` only cover the emulator's API
+level. API-specific Wi-Fi and permission branches must be checked on the
+supported real-device matrix.
+
+When one of these tests fails, first determine whether it is a real regression
+or an emulator/environment assumption before changing production code.

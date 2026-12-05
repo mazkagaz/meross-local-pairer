@@ -1,6 +1,6 @@
 # Meross Local Pairer — Roadmap
 
-**Last verified:** 2026-12-03
+**Last verified:** 2026-12-05
 
 **Current version:** 2.5.1
 
@@ -40,9 +40,9 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 | T-P1 | P0 | done | Raise the JaCoCo floor progressively | Floors raised to 23 % lines and 17 % branches; current measured 23.3 % / 18.5 % |
 | T-P2 | P0 | done | Strengthen the feature-test gate | Module-to-test table enforced for app and merosslib sources; path-only test-file check removed |
 | T-P3 | P1 | done | Cover pairing, BLE, TLS and secure storage | TLS pin store, BLE framing/error paths and secure-storage error paths covered; floors raised to 24 % lines / 19 % branches |
-| T-P4 | P1 | planned | Define a real-device validation matrix | Instrumented tests run on an emulator only |
+| T-P4 | P1 | planned | Define a real-device validation matrix | Instrumented tests run on an emulator only; see the emulator limits in `docs/TESTING.md` |
 | T-P5 | P1 | done | Run tests after merge on `main`, or add a merge queue | Covered by PR/schedule checks plus `main` protection (`strict`, admins enforced, no force push); no post-merge duplicate |
-| T-P6 | P2 | planned | Document emulator limits and brittle tests | Real-device pairing remains manual |
+| T-P6 | P2 | done | Document emulator limits and brittle tests | Added the emulator, brittle-test and T-P4 coverage sections to `docs/TESTING.md`; real-device pairing remains manual |
 
 ## Coverage strategy
 
