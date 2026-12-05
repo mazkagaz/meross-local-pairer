@@ -64,6 +64,31 @@ A one-time uninstall is required when moving from an older build signed with a
 different key (and later when moving to F-Droid, which uses its own key). See
 `fdroid/README.md` for the F-Droid submission.
 
+### Alternative install channels
+
+**Obtainium — available now.** Install
+[Obtainium](https://github.com/ImranR98/Obtainium) from its GitHub releases or
+F-Droid, then add this app source:
+
+```text
+https://github.com/mazkagaz/meross-local-pairer
+```
+
+Obtainium follows GitHub Releases and installs the latest
+`Meross-Local-Pairer-<version>.apk` with the project signing key. It can update
+over an APK installed manually from GitHub.
+
+**Accrescent — not available yet.** [Accrescent](https://accrescent.app/) currently restricts developer
+sign-up to allowlisted GitHub accounts and is not accepting new allowlist
+requests. The app is not listed there. This section will be updated if
+Accrescent opens submissions. Accrescent accepts developer-signed builds, so
+the existing project key can be reused when it becomes available.
+
+**F-Droid.** The recipe is prepared in
+[`fdroid/org.localpairer.yml`](fdroid/org.localpairer.yml); resubmission is
+planned after **2027-02-15**. F-Droid signs with its own key, so switching from
+GitHub or Obtainium requires a one-time uninstall.
+
 ## Updates
 
 GitHub builds show a **Check for updates** link in **About** and quietly check

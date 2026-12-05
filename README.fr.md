@@ -66,6 +66,33 @@ unique est nécessaire au passage d'une ancienne build signée avec une autre
 clé (et plus tard au passage à F-Droid, qui utilise sa propre clé). Voir
 `fdroid/README.md` pour la soumission F-Droid.
 
+### Canaux d’installation alternatifs
+
+**Obtainium — disponible.** Installer
+[Obtainium](https://github.com/ImranR98/Obtainium) depuis ses releases GitHub
+ou F-Droid, puis ajouter cette source :
+
+```text
+https://github.com/mazkagaz/meross-local-pairer
+```
+
+Obtainium suit les releases GitHub et installe le dernier
+`Meross-Local-Pairer-<version>.apk` signé avec la clé du projet. Il peut mettre
+à jour une APK installée manuellement depuis GitHub.
+
+**Accrescent — pas encore disponible.** [Accrescent](https://accrescent.app/) limite actuellement
+l’inscription des développeurs aux comptes GitHub autorisés et n’accepte plus
+de nouvelles demandes d’autorisation. L’application n’y est pas publiée. Cette
+section sera mise à jour si Accrescent ouvre les soumissions. Accrescent
+accepte les builds signés par le développeur : la clé actuelle du projet pourra
+donc être réutilisée le moment venu.
+
+**F-Droid.** La recette est préparée dans
+[`fdroid/org.localpairer.yml`](fdroid/org.localpairer.yml) ; la nouvelle
+soumission est prévue après le **2027-02-15**. F-Droid signe avec sa propre
+clé : le passage depuis GitHub ou Obtainium nécessite une désinstallation
+unique.
+
 ## Mises à jour
 
 Les builds GitHub affichent un lien **Check for updates** dans **About** et
