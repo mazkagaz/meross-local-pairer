@@ -101,21 +101,13 @@ jobs:
     needs: changes
     if: (github.event_name == 'pull_request' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-android
-      - run: ./gradlew testDebugUnitTest jacocoTestReport jacocoTestCoverageVerification lintDebug assembleDebug assembleRelease --stacktrace
+      - run: ./gradlew testDebugUnitTest jacocoTestReport jacocoTestCoverageVerification lintDebug --stacktrace
       - name: Enforce lint warning budget
         run: python3 tools/check_lint_warnings.py 0
-      - uses: actions/upload-artifact@v7
-        with:
-          name: local-pairer-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
-      - uses: actions/upload-artifact@v7
-        with:
-          name: local-pairer-release-unsigned
-          path: app/build/outputs/apk/release/*.apk
-          if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with:
           name: unit-test-reports
@@ -130,6 +122,26 @@ jobs:
         with:
           name: jacoco-reports
           path: app/build/reports/jacoco
+          if-no-files-found: error
+
+  package:
+    name: Package
+    needs: changes
+    if: (github.event_name == 'pull_request' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-android
+      - run: ./gradlew assembleDebug assembleRelease --stacktrace
+      - uses: actions/upload-artifact@v7
+        with:
+          name: local-pairer-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: local-pairer-release-unsigned
+          path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
   docs:
@@ -261,7 +273,7 @@ jobs:
   # Aggregate validation jobs so the final CI gate has a single input.
   quality:
     name: Quality
-    needs: [changes, version, build, docs, workflow, meta, android-smoke, feature-tests, roadmap]
+    needs: [changes, version, build, package, docs, workflow, meta, android-smoke, feature-tests, roadmap]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -271,6 +283,7 @@ jobs:
             "${{ needs.changes.result }}" \
             "${{ needs.version.result }}" \
             "${{ needs.build.result }}" \
+            "${{ needs.package.result }}" \
             "${{ needs.docs.result }}" \
             "${{ needs.workflow.result }}" \
             "${{ needs.meta.result }}" \
@@ -300,6 +313,7 @@ jobs:
             echo "| changes | ${{ needs.changes.result }} |"
             echo "| version | ${{ needs.version.result }} |"
             echo "| build | ${{ needs.build.result }} |"
+            echo "| package | ${{ needs.package.result }} |"
             echo "| docs | ${{ needs.docs.result }} |"
             echo "| workflow | ${{ needs.workflow.result }} |"
             echo "| meta | ${{ needs.meta.result }} |"
