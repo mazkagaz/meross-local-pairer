@@ -18,13 +18,17 @@ qu'après acceptation de la merge request dans `fdroiddata`.
 
 ## Flux d'appairage supportés
 
+<!-- BEGIN SUPPORT SUMMARY -->
+
+**Support des appareils en un coup d’œil :** MRS100 (référence), MSS110, MSL610 et MSS305 validés · MSS510X et MSG100 signalés fonctionnels · MSS310 en cours · 21 profils livrés dans le catalogue. Voir la [matrice des appareils supportés](https://github.com/mazkagaz/meross-local-broker/blob/main/docs/SUPPORT.fr.md).
+
+<!-- END SUPPORT SUMMARY -->
+
 Le pairer est indépendant du modèle : l'appairage Wi-Fi AP et l'appairage
-Bluetooth LE `MRBL_…` sont supportés et validés sur matériel réel. Le MRS100
-est l'appareil de référence ; le MSS510XR a également été validé en appairage
-réel. Le MSS510X et le MSG100 ont été signalés fonctionnels par un utilisateur
-réel. Les profils et entités des appareils sont gérés par le broker et
-l'intégration ; voir la
-[matrice des appareils supportés](https://github.com/mazkagaz/meross-local-broker/blob/main/docs/SUPPORT.fr.md).
+Bluetooth LE `MRBL_…` sont supportés. Les profils et entités des appareils sont
+gérés par le broker et l'intégration ; voir la
+[matrice des appareils supportés](https://github.com/mazkagaz/meross-local-broker/blob/main/docs/SUPPORT.fr.md)
+pour l'état matériel.
 
 ## Les trois briques du montage
 
