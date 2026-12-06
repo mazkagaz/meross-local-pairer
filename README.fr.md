@@ -337,5 +337,8 @@ Fork non officiel de
 par Alberto Geniola, sous **GPL-2.0**. Le README upstream est conservé dans
 `UPSTREAM_README.md` ; voir aussi `NOTICE` et `MODIFICATIONS.md`.
 
+L’historique transversal et les jalons de version sont dans
+[l’historique de la suite Meross Local](https://github.com/mazkagaz/meross-local-broker/blob/main/docs/history/PROJECT-HISTORY.md).
+
 Ce fork n'est ni affilié, ni approuvé, ni sponsorisé par Meross ou l'auteur
 upstream. Meross est une marque de son propriétaire respectif.
