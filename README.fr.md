@@ -18,6 +18,8 @@ qu'après acceptation de la merge request dans `fdroiddata`.
 
 ## Flux d'appairage supportés
 
+**Support des appareils en un coup d’œil :** le pairer est indépendant du modèle ; le broker valide actuellement MRS100, MSS110, MSS305 et MSL610, avec MSS510X et MSG100 signalés fonctionnels et MSS310 en cours. Voir la [matrice des appareils supportés](https://github.com/mazkagaz/meross-local-broker/blob/main/docs/SUPPORT.fr.md).
+
 Le pairer est indépendant du modèle : l'appairage Wi-Fi AP et l'appairage
 Bluetooth LE `MRBL_…` sont supportés et validés sur matériel réel. Le MRS100
 est l'appareil de référence ; le MSS510XR a également été validé en appairage
