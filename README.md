@@ -322,5 +322,8 @@ Unofficial fork of
 by Alberto Geniola, under **GPL-2.0**. The upstream README is kept in
 `UPSTREAM_README.md`; see also `NOTICE` and `MODIFICATIONS.md`.
 
+The project-wide history and version milestones are in the
+[Meross Local Suite history](https://github.com/mazkagaz/meross-local-broker/blob/main/docs/history/PROJECT-HISTORY.en.md).
+
 This fork is neither affiliated with, approved by, nor sponsored by Meross or
 the upstream author. Meross is a trademark of its respective owner.
