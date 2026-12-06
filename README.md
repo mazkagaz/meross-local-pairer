@@ -17,15 +17,17 @@ after the merge request in `fdroiddata` is accepted.
 
 ## Supported pairing flows
 
-**Device support at a glance:** the pairer is model-agnostic; the broker currently validates MRS100, MSS110, MSS305 and MSL610, with MSS510X and MSG100 reported working and MSS310 in progress. See the [supported-device matrix](https://github.com/mazkagaz/meross-local-broker/blob/main/docs/SUPPORT.md).
+<!-- BEGIN SUPPORT SUMMARY -->
+
+**Device support at a glance:** MRS100 (reference), MSS110, MSL610 and MSS305 validated · MSS510X and MSG100 reported working · MSS310 in progress · 21 shipped profiles across the catalog. See the [supported-device matrix](https://github.com/mazkagaz/meross-local-broker/blob/main/docs/SUPPORT.md).
+
+<!-- END SUPPORT SUMMARY -->
 
 The pairer is model-agnostic: classic Wi-Fi AP pairing and Bluetooth LE
-`MRBL_…` pairing are supported and validated on real hardware. The MRS100 is
-the reference device, and the MSS510XR has also been validated in real pairing.
-The MSS510X and MSG100 have been reported working by a community user.
-Device profiles and entities are handled by the broker and integration
-catalogs; see the
-[supported-device matrix](https://github.com/mazkagaz/meross-local-broker/blob/main/docs/SUPPORT.md).
+`MRBL_…` pairing are supported. Device profiles and entities are handled by the
+broker and integration catalogs; see the
+[supported-device matrix](https://github.com/mazkagaz/meross-local-broker/blob/main/docs/SUPPORT.md)
+for hardware status.
 
 ## The three building blocks
 
