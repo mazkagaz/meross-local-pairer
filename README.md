@@ -27,6 +27,7 @@ after the merge request in `fdroiddata` is accepted.
 | MSS110 (plugs)           | Yes             | Validated (firmware 2.2.4)  |
 | MSL610 (light)           | Yes             | Validated                   |
 | MSS310 (plugs)           | Yes             | In progress                 |
+| MSXH0 (diffuser)         | Yes             | In progress                 |
 | MSS305 (plugs)           | Yes             | Validated (firmware 8.3.15) |
 | MSS510X (plugs)          | Yes             | Reported working            |
 | MSG100 (garage doors)    | Yes             | Reported working            |
