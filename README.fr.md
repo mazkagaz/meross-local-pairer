@@ -34,7 +34,7 @@ qu'après acceptation de la merge request dans `fdroiddata`.
 | MSG100 (portes de garage)    | Yes            | Rapporté fonctionnel     |
 | Autres familles du catalogue | Yes            | Non validé               |
 
-21 profils livrés dans le catalogue.
+22 profils livrés dans le catalogue.
 
 <!-- END SUPPORT SUMMARY -->
 
@@ -66,8 +66,8 @@ Appareil Meross ──MQTT/TLS──> add-on Meross Local Broker ──API/MQTT�
 | Brique              | Version actuelle | Remarques                                                                                                                                                                                                                                                      |
 | ------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Meross Local Pairer | 2.5.1            | HTTPS 2004 uniquement ; Android 7.0+.                                                                                                                                                                                                                          |
-| Meross Local Broker | 1.10.3 | Minimum 1.2.1 (1.3.0 pour l'intégration) ; **1.4.8+** pour Position MRS100 ; **1.5.0+** pour HA Container ; **1.9.2** pour les règles d'heure actives ; **1.9.3** pour le secret Local Agent persistant ; **1.10.2** pour la sérialisation TLS du Local Agent. |
-| Meross Local Cloud  | 4.1.2            | Moteur de profils 2.7 ; **3.0.0-beta.3+** pour un Unbind immédiat.                                                                                                                                                                                             |
+| Meross Local Broker | 1.10.5 | Minimum 1.2.1 (1.3.0 pour l'intégration) ; **1.4.8+** pour Position MRS100 ; **1.5.0+** pour HA Container ; **1.9.2** pour les règles d'heure actives ; **1.9.3** pour le secret Local Agent persistant ; **1.10.2** pour la sérialisation TLS du Local Agent. |
+| Meross Local Cloud  | 4.1.3 | Moteur de profils 2.7 ; **3.0.0-beta.3+** pour un Unbind immédiat.                                                                                                                                                                                             |
 
 <!-- END VERSION TABLE -->
 
