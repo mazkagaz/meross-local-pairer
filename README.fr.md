@@ -34,7 +34,7 @@ qu'après acceptation de la merge request dans `fdroiddata`.
 | MSG100 (portes de garage)    | Yes            | Rapporté fonctionnel     |
 | Autres familles du catalogue | Yes            | Non validé               |
 
-22 profils livrés dans le catalogue.
+25 profils livrés dans le catalogue.
 
 <!-- END SUPPORT SUMMARY -->
 
