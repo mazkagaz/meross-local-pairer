@@ -21,6 +21,14 @@ strategy documents:
 - https://github.com/mazkagaz/meross-local-broker/blob/main/docs/testing/TESTING.md
 - https://github.com/mazkagaz/meross-local-cloud/blob/main/docs/testing/STRATEGY.md
 
+## Broker 2.0 compatibility
+
+The broker 2.0 / integration 5.0 pair introduces profile schema 4, which does
+not change the pairing protocol or certificate pinning. Before broker 2.0 is
+recommended, run the existing pairing flows against it and verify HTTPS 2004,
+CA pinning and the local account creation path. No schema-specific test is
+required in the pairer.
+
 ## Coverage floors
 
 `jacocoTestCoverageVerification` now enforces:

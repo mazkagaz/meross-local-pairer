@@ -70,6 +70,10 @@ Meross device ──MQTT/TLS──> Meross Local Broker add-on ──API/MQTT─
 
 <!-- END VERSION TABLE -->
 
+The broker 2.0 / integration 5.0 pair (profile schema 4) does not change the
+pairing protocol. Pairer support will be validated with broker 2.0 before that
+release is recommended; no pairer-side schema work is planned.
+
 ## Downloading the app
 
 1. Open the
