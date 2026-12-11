@@ -172,6 +172,10 @@
     <string name="error_ble_parse_format">Could not parse device info: %1$s</string>
     <string name="broker_found_title">Local broker found</string>
     <string name="broker_found_message">Broker: %1$s:%2$d\nTLS SHA-256: %3$s</string>
+    <string name="ble_disclosure_title">Bluetooth pairing is not encrypted</string>
+    <string name="ble_disclosure_message">The broker key and Wi-Fi password are sent over Bluetooth during pairing. Continue only where nobody else can intercept Bluetooth traffic.</string>
+    <string name="broker_certificate_confirm_title">Verify the broker certificate</string>
+    <string name="broker_certificate_confirm_message">Broker: %1$s:%2$d\nTLS SHA-256: %3$s\n\nContinue only if this fingerprint matches your broker.</string>
     <string name="action_use_broker">Use this broker</string>
     <string name="action_enter_manually">Enter manually</string>
     <string name="broker_found_used">Broker confirmed and TLS certificate pinned.</string>

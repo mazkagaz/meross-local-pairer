@@ -418,6 +418,65 @@ public class LoginFragment extends Fragment {
         }
         mHttpPasswordEditText.setError(null);
 
+        if (endpoint.isHttps()
+                && requiresCertificateConfirmation(
+                AndroidTlsPolicy.pinnedFingerprint(requireContext(), strurl))) {
+            confirmManualCertificate(endpoint, strurl, username, password);
+            return;
+        }
+        executeLogin(strurl, username, password);
+    }
+
+    public static boolean requiresCertificateConfirmation(String pinnedFingerprint) {
+        return pinnedFingerprint == null;
+    }
+
+    private void confirmManualCertificate(BrokerEndpoint endpoint, String strurl,
+                                          String username, String password) {
+        final ProgressDialog check = new ProgressDialog(getContext());
+        check.setProgressStyle(ProgressDialog.STYLE_SPINNER);
+        check.setTitle("Checking broker certificate");
+        check.setCancelable(false);
+        check.show();
+        final String host = endpoint.getHost();
+        final int port = endpoint.getHttpsPort();
+        final android.app.Activity activity = getActivity();
+        if (activity == null) {
+            check.dismiss();
+            return;
+        }
+        new Thread(() -> {
+            final String fingerprint = TlsProbe.certificateFingerprint(host, port);
+            activity.runOnUiThread(() -> {
+                check.dismiss();
+                if (!isAdded()) {
+                    return;
+                }
+                if (fingerprint == null) {
+                    Snackbar.make(mLoginButton,
+                            getString(R.string.broker_certificate_unavailable),
+                            Snackbar.LENGTH_LONG).show();
+                    return;
+                }
+                new AlertDialog.Builder(requireActivity())
+                        .setTitle(R.string.broker_certificate_confirm_title)
+                        .setMessage(getString(
+                                R.string.broker_certificate_confirm_message,
+                                host, port, fingerprint))
+                        .setPositiveButton(R.string.action_use_broker,
+                                (dialog, which) -> {
+                                    AndroidTlsPolicy.pinFingerprint(
+                                            requireContext(), strurl, fingerprint);
+                                    executeLogin(strurl, username, password);
+                                })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setCancelable(false)
+                        .show();
+            });
+        }).start();
+    }
+
+    private void executeLogin(String strurl, String username, String password) {
         // Execute the login.
         final ProgressDialog dialog = new ProgressDialog(getContext());
         dialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);

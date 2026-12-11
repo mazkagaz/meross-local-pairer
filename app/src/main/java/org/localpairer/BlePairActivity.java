@@ -29,12 +29,14 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 
 import org.json.JSONObject;
 import org.localpairer.ble.MerossBleClient;
 import org.localpairer.ble.MerossBleProtocol;
+import org.localpairer.NetworkPolicy;
 import org.localpairer.merosslib.MerossHttpClient;
 import org.localpairer.merosslib.model.OnlineStatus;
 import org.localpairer.merosslib.model.http.ApiCredentials;
@@ -77,6 +79,7 @@ public class BlePairActivity extends AppCompatActivity implements MerossBleClien
     private String deviceUuid;
     private String deviceMac;
     private boolean pairingSent;
+    private boolean bleDisclosureAccepted;
     private String initialAddress;
     private String initialName;
     private final ExecutorService verifyExecutor = Executors.newSingleThreadExecutor();
@@ -333,6 +336,20 @@ public class BlePairActivity extends AppCompatActivity implements MerossBleClien
             return;
         }
 
+        if (!bleDisclosureAccepted) {
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.ble_disclosure_title)
+                    .setMessage(R.string.ble_disclosure_message)
+                    .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                        bleDisclosureAccepted = true;
+                        configureDevice();
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setCancelable(false)
+                    .show();
+            return;
+        }
+
         try {
             pairingSent = true;
             pairButton.setEnabled(false);
@@ -388,7 +405,16 @@ public class BlePairActivity extends AppCompatActivity implements MerossBleClien
         }
     }
 
+    public static boolean needsNetworkPermission(boolean networkAllowed) {
+        return !networkAllowed;
+    }
+
     private void verifyOnline(ApiCredentials credentials, String uuid) {
+        if (needsNetworkPermission(NetworkPolicy.isCurrentAllowed(this))) {
+            NetworkPolicy.ensureCurrentAllowed(
+                    this, () -> verifyOnline(credentials, uuid));
+            return;
+        }
         setStatus("Checking that the device is online in the broker...");
         final String mac = deviceMac;
         final String requestedName = deviceNameInput != null
