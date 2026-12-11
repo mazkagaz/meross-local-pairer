@@ -1,8 +1,8 @@
 # Meross Local Pairer — Roadmap
 
-**Last verified:** 2026-12-11
+**Last verified:** 2026-12-12
 
-**Current version:** 2.5.1
+**Current version:** 2.6.0
 
 ## Déjà livré
 
@@ -15,7 +15,7 @@ Cette section est une synthèse. L’historique exhaustif reste dans le changelo
 - durcissement du cycle de vie BLE et des callbacks asynchrones ;
 - validation Wi-Fi multi-BSSID et refus du fail-open ;
 - CI Android, tests unitaires et couverture JaCoCo ;
-- releases jusqu’à **2.5.1**.
+- releases jusqu’à **2.6.0**.
 
 Voir [le changelog](../CHANGELOG.md) et les [releases](https://github.com/mazkagaz/meross-local-pairer/releases).
 

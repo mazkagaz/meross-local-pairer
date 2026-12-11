@@ -27,9 +27,9 @@ RepoType: git
 Repo: https://github.com/mazkagaz/meross-local-pairer.git
 
 Builds:
-  - versionName: 2.1.0
-    versionCode: 73
-    commit: d581aef0b51f80686f534f8ad51350b3e641a1ea
+  - versionName: 2.6.0
+    versionCode: 83
+    commit: e939a73a9d5d76c26efe4d6e6cfb05a9d6dbc3ea
     gradle:
       - yes
     gradleprops:
@@ -39,5 +39,5 @@ Builds:
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 2.5.1
-CurrentVersionCode: 82
+CurrentVersion: 2.6.0
+CurrentVersionCode: 83
