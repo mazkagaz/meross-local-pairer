@@ -29,6 +29,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 
@@ -78,6 +79,7 @@ public class BlePairActivity extends AppCompatActivity implements MerossBleClien
     private String deviceUuid;
     private String deviceMac;
     private boolean pairingSent;
+    private boolean bleDisclosureAccepted;
     private String initialAddress;
     private String initialName;
     private final ExecutorService verifyExecutor = Executors.newSingleThreadExecutor();
@@ -331,6 +333,20 @@ public class BlePairActivity extends AppCompatActivity implements MerossBleClien
         if (deviceName.length() > 128) {
             Toast.makeText(this, "Device name is too long.", Toast.LENGTH_SHORT).show();
             deviceNameInput.requestFocus();
+            return;
+        }
+
+        if (!bleDisclosureAccepted) {
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.ble_disclosure_title)
+                    .setMessage(R.string.ble_disclosure_message)
+                    .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                        bleDisclosureAccepted = true;
+                        configureDevice();
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setCancelable(false)
+                    .show();
             return;
         }
 
