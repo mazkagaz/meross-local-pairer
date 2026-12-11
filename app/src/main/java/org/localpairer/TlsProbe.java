@@ -26,8 +26,14 @@ public final class TlsProbe {
     public enum Result {
         OK,
         UNREACHABLE,
-        NOT_TLS
+        NOT_TLS,
+        NOT_MQTT
     }
+
+    private static final byte[] MQTT_CONNECT = new byte[]{
+            0x10, 0x0C, 0x00, 0x04, 'M', 'Q', 'T', 'T',
+            0x04, 0x02, 0x00, 0x00, 0x00, 0x00
+    };
 
     private TlsProbe() {
     }
@@ -61,6 +67,10 @@ public final class TlsProbe {
                 }
             }
         }
+    }
+
+    static boolean isMqttConnAck(int firstByte) {
+        return (firstByte & 0xF0) == 0x20;
     }
 
     private static SSLContext trustAllContext() throws Exception {
@@ -123,9 +133,16 @@ public final class TlsProbe {
             try {
                 socket.setSoTimeout(3000);
                 socket.startHandshake();
-                return Result.OK;
             } catch (IOException e) {
                 return Result.NOT_TLS;
+            }
+            try {
+                socket.getOutputStream().write(MQTT_CONNECT);
+                socket.getOutputStream().flush();
+                return isMqttConnAck(socket.getInputStream().read())
+                        ? Result.OK : Result.NOT_MQTT;
+            } catch (IOException e) {
+                return Result.NOT_MQTT;
             }
         } catch (Exception e) {
             return Result.UNREACHABLE;

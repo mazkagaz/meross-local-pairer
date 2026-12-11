@@ -405,6 +405,11 @@ public class ConfigureMqttFragment extends Fragment {
                             + "(Meross Local Broker: 2001).");
                     return;
                 }
+                if (result == TlsProbe.Result.NOT_MQTT) {
+                    mqttPortEditText.setError("This TLS port does not speak MQTT. "
+                            + "Use the MQTT TLS port (Meross Local Broker: 2001).");
+                    return;
+                }
                 if (result != TlsProbe.Result.OK) {
                     mqttHostEditText.setError("Broker unreachable at " + host + ":" + port);
                     return;

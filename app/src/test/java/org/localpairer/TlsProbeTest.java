@@ -20,6 +20,14 @@ public class TlsProbeTest {
     }
 
     @Test
+    public void mqttConnAckIsRecognized() {
+        assertTrue(TlsProbe.isMqttConnAck(0x20));
+        assertTrue(TlsProbe.isMqttConnAck(0x21));
+        assertFalse(TlsProbe.isMqttConnAck(0x16));
+        assertFalse(TlsProbe.isMqttConnAck(-1));
+    }
+
+    @Test
     public void closedPortIsUnreachable() throws Exception {
         int port;
         try (ServerSocket socket = new ServerSocket(0)) {

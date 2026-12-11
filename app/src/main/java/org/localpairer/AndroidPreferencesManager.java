@@ -1,5 +1,6 @@
 package org.localpairer;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
@@ -279,18 +280,24 @@ public class AndroidPreferencesManager {
         return "ssid:" + ssid.trim().toLowerCase(Locale.ROOT);
     }
 
+    @SuppressLint("ApplySharedPref")
     @Nullable
     public static ApiCredentials loadHttpCredentials(Context c) {
+        if (BiometricLock.isLocked(c)) {
+            return null;
+        }
         String json = SecureStore.get(c, KEY_HTTP_CONF);
         if (json == null) {
-            // Migrate legacy plaintext credentials on first read.
+            // Migrate legacy plaintext credentials on first unlocked read.
             SharedPreferences settings = c.getSharedPreferences(PREFS_CONFS, Context.MODE_PRIVATE);
             json = settings.getString(KEY_HTTP_CONF, null);
             if (json != null) {
                 ApiCredentials legacy = g.fromJson(json, ApiCredentials.class);
-                if (legacy != null && !storeHttpCredentials(c, legacy)) {
-                    Log.e(LOG_TAG, "Could not migrate legacy credentials; keeping plaintext copy.");
-                    return legacy;
+                if (legacy == null || !storeHttpCredentials(c, legacy)) {
+                    settings.edit().remove(KEY_HTTP_CONF).commit();
+                    Log.e(LOG_TAG, "Legacy credentials could not be migrated and were discarded; "
+                            + "re-authenticate.");
+                    return null;
                 }
                 settings.edit().remove(KEY_HTTP_CONF).apply();
             }
