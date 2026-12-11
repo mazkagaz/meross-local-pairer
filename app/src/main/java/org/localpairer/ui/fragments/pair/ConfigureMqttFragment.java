@@ -387,8 +387,8 @@ public class ConfigureMqttFragment extends Fragment {
         final String mqttUrl = "mqtts://" + host + ":" + port;
         String pinnedApi = apiServer == null ? null
                 : AndroidTlsPolicy.pinnedFingerprint(requireContext(), apiServer);
-        final String expectedPin = pinnedApi != null ? pinnedApi
-                : AndroidTlsPolicy.pinnedFingerprint(requireContext(), mqttUrl);
+        final String expectedPin = resolveExpectedPin(pinnedApi,
+                AndroidTlsPolicy.pinnedFingerprint(requireContext(), mqttUrl));
 
         new Thread(() -> {
             final TlsProbe.Result result = TlsProbe.probe(host, port);
@@ -439,6 +439,10 @@ public class ConfigureMqttFragment extends Fragment {
                         .show();
             });
         }).start();
+    }
+
+    static String resolveExpectedPin(String apiPin, String mqttPin) {
+        return apiPin != null ? apiPin : mqttPin;
     }
 
     private void navigateToPairing() {

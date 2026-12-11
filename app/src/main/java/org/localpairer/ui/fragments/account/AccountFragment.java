@@ -271,7 +271,8 @@ public class AccountFragment extends Fragment {
                 AlertDialog dialog = new AlertDialog.Builder(requireActivity()).setMessage("Are you sure you want to discard current HTTP credentials?").setTitle("Confirm").setPositiveButton("Yes", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(final DialogInterface dialog, int which) {
-                        if (!NetworkPolicy.isCurrentAllowed(requireActivity())) {
+                        if (!shouldLogoutOverNetwork(
+                                NetworkPolicy.isCurrentAllowed(requireActivity()))) {
                             mainActivityViewModel.setCredentials(null);
                             AndroidPreferencesManager.removeHttpCredentials(requireContext());
                             dialog.dismiss();
@@ -713,4 +714,8 @@ public class AccountFragment extends Fragment {
         super.onPause();
     }
 
+
+    static boolean shouldLogoutOverNetwork(boolean networkAllowed) {
+        return networkAllowed;
+    }
 }

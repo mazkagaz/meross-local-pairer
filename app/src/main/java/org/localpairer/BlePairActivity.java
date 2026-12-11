@@ -389,8 +389,12 @@ public class BlePairActivity extends AppCompatActivity implements MerossBleClien
         }
     }
 
+    static boolean needsNetworkPermission(boolean networkAllowed) {
+        return !networkAllowed;
+    }
+
     private void verifyOnline(ApiCredentials credentials, String uuid) {
-        if (!NetworkPolicy.isCurrentAllowed(this)) {
+        if (needsNetworkPermission(NetworkPolicy.isCurrentAllowed(this))) {
             NetworkPolicy.ensureCurrentAllowed(
                     this, () -> verifyOnline(credentials, uuid));
             return;
