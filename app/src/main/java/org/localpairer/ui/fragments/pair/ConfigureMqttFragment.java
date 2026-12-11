@@ -399,19 +399,9 @@ public class ConfigureMqttFragment extends Fragment {
                     return;
                 }
                 dialog.dismiss();
-                if (result == TlsProbe.Result.NOT_TLS) {
-                    mqttPortEditText.setError("This broker does not accept MQTT over TLS. "
-                            + "Meross devices require TLS; use the TLS port "
-                            + "(Meross Local Broker: 2001).");
-                    return;
-                }
-                if (result == TlsProbe.Result.NOT_MQTT) {
-                    mqttPortEditText.setError("This TLS port does not speak MQTT. "
-                            + "Use the MQTT TLS port (Meross Local Broker: 2001).");
-                    return;
-                }
-                if (result != TlsProbe.Result.OK) {
-                    mqttHostEditText.setError("Broker unreachable at " + host + ":" + port);
+                String probeError = probeError(result);
+                if (probeError != null) {
+                    mqttPortEditText.setError(probeError);
                     return;
                 }
                 if (fingerprint == null) {
@@ -444,6 +434,19 @@ public class ConfigureMqttFragment extends Fragment {
                         .show();
             });
         }).start();
+    }
+
+    static String probeError(TlsProbe.Result result) {
+        if (result == TlsProbe.Result.NOT_TLS) {
+            return "This broker does not accept MQTT over TLS. Meross devices "
+                    + "require TLS; use the TLS port (Meross Local Broker: 2001).";
+        }
+        if (result == TlsProbe.Result.NOT_MQTT) {
+            return "This TLS port does not speak MQTT. Use the MQTT TLS port "
+                    + "(Meross Local Broker: 2001).";
+        }
+        return result == TlsProbe.Result.UNREACHABLE
+                ? "The broker is unreachable at this address." : null;
     }
 
     public static String resolveExpectedPin(String apiPin, String mqttPin) {

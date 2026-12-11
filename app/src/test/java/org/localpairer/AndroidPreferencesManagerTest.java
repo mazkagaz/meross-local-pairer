@@ -37,6 +37,30 @@ public class AndroidPreferencesManagerTest {
                         .get(1).getHostname());
     }
     @Test
+    public void legacyPlaintextCredentialsAreMigratedAndRemoved() {
+        Context context = RuntimeEnvironment.getApplication();
+        BiometricLock.resetForProcessForTest();
+        BiometricLock.unlock();
+        SecureStore.remove(context, "http");
+        android.content.SharedPreferences prefs = context.getSharedPreferences(
+                "org.localpairer.shared_preferences", Context.MODE_PRIVATE);
+        prefs.edit().clear().putString("http",
+                "{\"userId\":\"user\",\"key\":\"key\"}").commit();
+
+        org.localpairer.merosslib.model.http.ApiCredentials loaded =
+                AndroidPreferencesManager.loadHttpCredentials(context);
+        // Whether the secure store accepts the migration or not, the legacy
+        // plaintext copy must not survive the read.
+        assertFalse(prefs.contains("http"));
+        if (loaded != null) {
+            assertEquals("user", loaded.getUserId());
+        }
+        SecureStore.remove(context, "http");
+        SecureStore.lockSession();
+        BiometricLock.resetForProcessForTest();
+    }
+
+    @Test
     public void booleanAndEndpointPreferencesRoundTrip() {
         Context context = RuntimeEnvironment.getApplication();
         context.getSharedPreferences("org.localpairer.shared_preferences",

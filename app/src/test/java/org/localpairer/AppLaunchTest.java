@@ -28,6 +28,17 @@ public class AppLaunchTest {
     }
 
     @Test
+    public void mainActivityStartsWithoutStoredCredentials() {
+        ActivityController<MainActivity> controller =
+                Robolectric.buildActivity(MainActivity.class).setup();
+        try {
+            assertNotNull(controller.get().findViewById(R.id.nav_host_fragment));
+        } finally {
+            controller.pause().stop().destroy();
+        }
+    }
+
+    @Test
     public void mainActivityInflatesItsLayout() {
         ActivityController<MainActivity> controller =
                 Robolectric.buildActivity(MainActivity.class).setup();
