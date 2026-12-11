@@ -440,9 +440,14 @@ public class LoginFragment extends Fragment {
         check.show();
         final String host = endpoint.getHost();
         final int port = endpoint.getHttpsPort();
+        final android.app.Activity activity = getActivity();
+        if (activity == null) {
+            check.dismiss();
+            return;
+        }
         new Thread(() -> {
             final String fingerprint = TlsProbe.certificateFingerprint(host, port);
-            requireActivity().runOnUiThread(() -> {
+            activity.runOnUiThread(() -> {
                 check.dismiss();
                 if (!isAdded()) {
                     return;
