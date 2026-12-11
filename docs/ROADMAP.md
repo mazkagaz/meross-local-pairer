@@ -1,6 +1,6 @@
 # Meross Local Pairer — Roadmap
 
-**Last verified:** 2026-12-10
+**Last verified:** 2026-12-11
 
 **Current version:** 2.5.1
 
@@ -30,7 +30,7 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 | BLE lifecycle hardening | done | Callback/lifecycle cleanup and reconnection | Covered by Android tests |
 | F-Droid distribution | deferred | Resubmit the pairer recipe after 2027-02-15 with the latest-only recipe | Previous MR closed |
 | Device-family validation | in-progress | MRS100 is the reference; MSS510XR validated; MSS510X and MSG100 reported working; other families need testers | Open an issue with model/firmware |
-| Broker 2.0 / integration 5.0 compatibility | in-progress | Validate pairing and certificate pinning against broker 2.0 (profile schema 4) | Broker 2.0 is released; no pairing protocol change expected; validation remains |
+| Broker 2.1 / integration 5.1 compatibility | in-progress | Validate pairing and certificate pinning against broker 2.1 and integration 5.1 (MSS schema 4 pilot) | Broker 2.1 and integration 5.1 are released; no pairing protocol change expected; validation remains |
 | Pairing log obfuscation | done | Complete redaction of copied pairing logs before tester collection | Structured events and per-session HMAC tokens; copied logs always sanitized; debug/release logcat sanitized; raw identifiers only in the local `dev` build (`org.localpairer.dev`, never distributed). Validation: [#56](https://github.com/mazkagaz/meross-local-pairer/pull/56), unit and instrumented tests, `assembleDev` |
 | Test suite review | done | Complete audit of unit, functional, E2E and CI gates | [Report](https://github.com/mazkagaz/meross-local-broker/blob/main/docs/testing/TEST-REVIEW.md) |
 
