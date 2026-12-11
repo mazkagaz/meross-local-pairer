@@ -1,3 +1,27 @@
+## 2.6.0
+
+- **Sécurité de l'appairage**
+  - confirmation explicite du certificat avant le premier pin TLS manuel ;
+  - redirections d'authentification limitées à l'origine déjà validée ;
+  - vérification MQTT après la poignée de main TLS ;
+  - avertissement explicite avant l'envoi des secrets de provisioning en Bluetooth ;
+  - politique réseau appliquée à la vérification broker et au logout ;
+  - suppression des anciens identifiants en clair lorsque leur migration sécurisée échoue ;
+  - champ « User Key » MQTT masqué.
+- **Confidentialité**
+  - suppression de la vérification GitHub automatique au démarrage ;
+  - SSID retiré des messages d'erreur copiables.
+- **Livraison**
+  - APK release vérifié par `apksigner` avant publication ;
+  - refus de remplacer un APK déjà publié ;
+  - actions GitHub épinglées par commit.
+- **Limite connue**
+  - la confidentialité du provisioning Bluetooth reste limitée par le firmware ;
+    l'application affiche un avertissement avant l'envoi.
+- **Tests**
+  - couverture unitaire et instrumentée des décisions de sécurité, du
+    provisionnement Bluetooth, de la politique réseau et du contrôle MQTT/TLS.
+
 ## 2.5.1
 
 - **Diagnostics**
