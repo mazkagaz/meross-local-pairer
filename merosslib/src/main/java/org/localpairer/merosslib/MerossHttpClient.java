@@ -12,6 +12,7 @@ import org.localpairer.merosslib.model.http.exceptions.HttpApiMissingMFAExceptio
 import org.localpairer.merosslib.model.http.exceptions.HttpApiTokenException;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import okhttp3.HttpUrl;
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -121,6 +122,10 @@ public class MerossHttpClient implements Serializable {
         try {
             result = authenticatedPost(apiUrl + LOGIN_PATH, data, null, LoginResponseData.class);
         } catch (HttpApiBadDomainException ex) {
+            // Only follow a redirect that stays on the validated origin.
+            if (!isSameOrigin(apiUrl, ex.getDomain())) {
+                throw ex;
+            }
             result = authenticatedPost(ex.getDomain() + LOGIN_PATH, data, null, LoginResponseData.class);
         }
 
@@ -132,6 +137,21 @@ public class MerossHttpClient implements Serializable {
                 result.getKey(),
                 new Date()
         );
+    }
+
+    private static boolean isSameOrigin(String base, String target) {
+        if (base == null || target == null) {
+            return false;
+        }
+        try {
+            HttpUrl first = HttpUrl.get(base);
+            HttpUrl second = HttpUrl.get(target);
+            return first.scheme().equalsIgnoreCase(second.scheme())
+                    && first.host().equalsIgnoreCase(second.host())
+                    && first.port() == second.port();
+        } catch (IllegalArgumentException ex) {
+            return false;
+        }
     }
 
     public List<DeviceInfo> listDevices() throws IOException, HttpApiException, HttpApiInvalidCredentialsException {
