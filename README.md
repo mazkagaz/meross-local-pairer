@@ -33,7 +33,7 @@ after the merge request in `fdroiddata` is accepted.
 | MSG100 (garage doors)    | Yes             | Reported working            |
 | Other catalog families   | Yes             | Not validated               |
 
-25 shipped profiles across the catalog.
+26 shipped profiles across the catalog.
 
 <!-- END SUPPORT SUMMARY -->
 
