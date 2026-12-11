@@ -216,8 +216,9 @@
                     android:layout_height="wrap_content"
                     android:ems="10"
                     android:hint="@string/mqtt_custom_key"
-                    android:inputType="textPersonName"
+                    android:inputType="textPassword"
                     android:visibility="visible"
+                    app:passwordToggleEnabled="true"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/customMqttUserId">
@@ -225,6 +226,7 @@
                     <com.google.android.material.textfield.TextInputEditText
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:inputType="textPassword"
                         android:singleLine="true"
                         android:imeOptions="actionDone"/>
                 </com.google.android.material.textfield.TextInputLayout>
