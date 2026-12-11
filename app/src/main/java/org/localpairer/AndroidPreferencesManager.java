@@ -284,6 +284,13 @@ public class AndroidPreferencesManager {
     @Nullable
     public static ApiCredentials loadHttpCredentials(Context c) {
         if (BiometricLock.isLocked(c)) {
+            SharedPreferences lockedSettings = c.getSharedPreferences(
+                    PREFS_CONFS, Context.MODE_PRIVATE);
+            if (lockedSettings.contains(KEY_HTTP_CONF)) {
+                lockedSettings.edit().remove(KEY_HTTP_CONF).commit();
+                Log.e(LOG_TAG, "Discarded legacy plaintext credentials while locked; "
+                        + "re-authenticate after unlock.");
+            }
             return null;
         }
         String json = SecureStore.get(c, KEY_HTTP_CONF);

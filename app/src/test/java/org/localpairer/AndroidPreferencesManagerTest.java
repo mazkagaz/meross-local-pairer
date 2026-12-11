@@ -2,6 +2,7 @@ package org.localpairer;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -58,6 +59,24 @@ public class AndroidPreferencesManagerTest {
         SecureStore.remove(context, "http");
         SecureStore.lockSession();
         BiometricLock.resetForProcessForTest();
+    }
+
+    @Test
+    public void legacyPlaintextCredentialsAreDiscardedWhenMigrationFails() {
+        Context context = RuntimeEnvironment.getApplication();
+        BiometricLock.resetForProcessForTest();
+        BiometricLock.lock();
+        SecureStore.lockSession();
+        android.content.SharedPreferences prefs = context.getSharedPreferences(
+                "org.localpairer.shared_preferences", Context.MODE_PRIVATE);
+        prefs.edit().clear().putString("http",
+                "{\"userId\":\"user\",\"key\":\"key\"}").commit();
+
+        assertNull(AndroidPreferencesManager.loadHttpCredentials(context));
+        assertFalse(prefs.contains("http"));
+
+        BiometricLock.unlock();
+        SecureStore.remove(context, "http");
     }
 
     @Test
