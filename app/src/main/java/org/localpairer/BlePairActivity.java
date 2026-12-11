@@ -405,7 +405,7 @@ public class BlePairActivity extends AppCompatActivity implements MerossBleClien
         }
     }
 
-    static boolean needsNetworkPermission(boolean networkAllowed) {
+    public static boolean needsNetworkPermission(boolean networkAllowed) {
         return !networkAllowed;
     }
 

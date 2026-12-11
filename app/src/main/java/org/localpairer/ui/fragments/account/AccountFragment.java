@@ -715,7 +715,7 @@ public class AccountFragment extends Fragment {
     }
 
 
-    static boolean shouldLogoutOverNetwork(boolean networkAllowed) {
+    public static boolean shouldLogoutOverNetwork(boolean networkAllowed) {
         return networkAllowed;
     }
 }

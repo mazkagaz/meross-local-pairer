@@ -427,7 +427,7 @@ public class LoginFragment extends Fragment {
         executeLogin(strurl, username, password);
     }
 
-    static boolean requiresCertificateConfirmation(String pinnedFingerprint) {
+    public static boolean requiresCertificateConfirmation(String pinnedFingerprint) {
         return pinnedFingerprint == null;
     }
 

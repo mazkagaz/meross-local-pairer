@@ -599,7 +599,7 @@ public class ExecutePairingFragment extends AbstractWifiFragment {
         uiThreadHandler.postDelayed(pendingWifiConnectedCheck, WIFI_CONNECT_DELAY);
     }
 
-    static String wifiFailureMessage(String ssid) {
+    public static String wifiFailureMessage(String ssid) {
         return "Failed to connect to the requested Wi-Fi network.";
     }
 

@@ -441,7 +441,7 @@ public class ConfigureMqttFragment extends Fragment {
         }).start();
     }
 
-    static String resolveExpectedPin(String apiPin, String mqttPin) {
+    public static String resolveExpectedPin(String apiPin, String mqttPin) {
         return apiPin != null ? apiPin : mqttPin;
     }
 
