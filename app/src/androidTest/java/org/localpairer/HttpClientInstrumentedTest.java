@@ -30,13 +30,23 @@ public class HttpClientInstrumentedTest {
 
     @Test
     public void crossOriginRedirectIsRejected() throws Exception {
+        HeldCertificate certificate = new HeldCertificate.Builder()
+                .addSubjectAlternativeName("localhost")
+                .build();
+        HandshakeCertificates certificates = new HandshakeCertificates.Builder()
+                .heldCertificate(certificate)
+                .addTrustedCertificate(certificate.certificate())
+                .build();
+        installTestTlsPolicy(certificates);
+
         MockWebServer target = new MockWebServer();
+        target.useHttps(certificates.sslSocketFactory(), false);
         target.enqueue(new MockResponse().setBody(
                 "{\"apiStatus\":\"0\",\"data\":{\"token\":\"t\","
                         + "\"key\":\"k\",\"userid\":\"u\",\"email\":\"a@b.c\"}}"));
         target.start();
-        String targetUrl = target.url("/").toString();
-        targetUrl = targetUrl.substring(0, targetUrl.length() - 1);
+        String targetUrl = target.url("/").toString().replaceAll("/$", "");
+        server.useHttps(certificates.sslSocketFactory(), false);
         server.enqueue(new MockResponse().setBody(
                 "{\"apiStatus\":\"1030\",\"data\":{\"domain\":\""
                         + targetUrl + "\"}}"));
@@ -57,6 +67,16 @@ public class HttpClientInstrumentedTest {
 
     @Test
     public void sameOriginRedirectCanRetry() throws Exception {
+        HeldCertificate certificate = new HeldCertificate.Builder()
+                .addSubjectAlternativeName("localhost")
+                .build();
+        HandshakeCertificates certificates = new HandshakeCertificates.Builder()
+                .heldCertificate(certificate)
+                .addTrustedCertificate(certificate.certificate())
+                .build();
+        installTestTlsPolicy(certificates);
+        server.useHttps(certificates.sslSocketFactory(), false);
+        server.start();
         server.enqueue(new MockResponse().setBody(
                 "{\"apiStatus\":\"1030\",\"data\":{\"domain\":\""
                         + server.url("/").toString().replaceAll("/$", "")
@@ -64,11 +84,29 @@ public class HttpClientInstrumentedTest {
         server.enqueue(new MockResponse().setBody(
                 "{\"apiStatus\":\"0\",\"data\":{\"token\":\"token\","
                         + "\"key\":\"key\",\"userid\":\"user\",\"email\":\"a@b.c\"}}"));
-        server.start();
         MerossHttpClient client = new MerossHttpClient();
         client.login(server.url("/").toString().replaceAll("/$", ""),
                 "user", "password", null);
         assertEquals(2, server.getRequestCount());
+    }
+
+    private static void installTestTlsPolicy(HandshakeCertificates certificates) {
+        MerossHttpClient.setTlsPolicy(new TlsPolicy() {
+            @Override
+            public SSLSocketFactory socketFactoryFor(String url) {
+                return certificates.sslSocketFactory();
+            }
+
+            @Override
+            public X509TrustManager trustManagerFor(String url) {
+                return certificates.trustManager();
+            }
+
+            @Override
+            public HostnameVerifier hostnameVerifierFor(String url) {
+                return (hostname, session) -> true;
+            }
+        });
     }
 
     @Test
