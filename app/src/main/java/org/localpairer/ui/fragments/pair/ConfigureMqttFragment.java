@@ -384,8 +384,11 @@ public class ConfigureMqttFragment extends Fragment {
         final ApiCredentials credentials =
                 AndroidPreferencesManager.loadHttpCredentials(requireContext());
         final String apiServer = credentials == null ? null : credentials.getApiServer();
-        final String expectedPin = apiServer == null ? null
+        final String mqttUrl = "mqtts://" + host + ":" + port;
+        String pinnedApi = apiServer == null ? null
                 : AndroidTlsPolicy.pinnedFingerprint(requireContext(), apiServer);
+        final String expectedPin = pinnedApi != null ? pinnedApi
+                : AndroidTlsPolicy.pinnedFingerprint(requireContext(), mqttUrl);
 
         new Thread(() -> {
             final TlsProbe.Result result = TlsProbe.probe(host, port);
@@ -427,8 +430,7 @@ public class ConfigureMqttFragment extends Fragment {
                         .setPositiveButton(R.string.action_use_mqtt_broker,
                                 (d, which) -> {
                                     AndroidTlsPolicy.pinFingerprint(
-                                            requireContext(),
-                                            "mqtts://" + host + ":" + port,
+                                            requireContext(), mqttUrl,
                                             fingerprint);
                                     navigateToPairing();
                                 })

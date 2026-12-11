@@ -39,6 +39,7 @@ import org.localpairer.BrokerEndpoint;
 import org.localpairer.Constants;
 import org.localpairer.MainActivity;
 import org.localpairer.MerossUtils;
+import org.localpairer.NetworkPolicy;
 import org.localpairer.PairingLog;
 import org.localpairer.R;
 import com.google.android.material.switchmaterial.SwitchMaterial;
@@ -270,6 +271,12 @@ public class AccountFragment extends Fragment {
                 AlertDialog dialog = new AlertDialog.Builder(requireActivity()).setMessage("Are you sure you want to discard current HTTP credentials?").setTitle("Confirm").setPositiveButton("Yes", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(final DialogInterface dialog, int which) {
+                        if (!NetworkPolicy.isCurrentAllowed(requireActivity())) {
+                            mainActivityViewModel.setCredentials(null);
+                            AndroidPreferencesManager.removeHttpCredentials(requireContext());
+                            dialog.dismiss();
+                            return;
+                        }
                         HttpClientManager.getInstance().asyncLogout(new HttpClientManager.Callback<Void>() {
                             @Override
                             public void onSuccess(Void result) {

@@ -601,7 +601,7 @@ public class ExecutePairingFragment extends AbstractWifiFragment {
 
     @Override
     protected void onWifiUnavailable(String ssid) {
-        error = "Failed to connect to " + ssid;
+        error = "Failed to connect to the requested Wi-Fi network.";
         stateMachine(Signal.ERROR);
     }
 

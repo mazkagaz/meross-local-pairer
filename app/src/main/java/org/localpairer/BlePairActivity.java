@@ -35,6 +35,7 @@ import androidx.core.app.ActivityCompat;
 import org.json.JSONObject;
 import org.localpairer.ble.MerossBleClient;
 import org.localpairer.ble.MerossBleProtocol;
+import org.localpairer.NetworkPolicy;
 import org.localpairer.merosslib.MerossHttpClient;
 import org.localpairer.merosslib.model.OnlineStatus;
 import org.localpairer.merosslib.model.http.ApiCredentials;
@@ -389,6 +390,11 @@ public class BlePairActivity extends AppCompatActivity implements MerossBleClien
     }
 
     private void verifyOnline(ApiCredentials credentials, String uuid) {
+        if (!NetworkPolicy.isCurrentAllowed(this)) {
+            NetworkPolicy.ensureCurrentAllowed(
+                    this, () -> verifyOnline(credentials, uuid));
+            return;
+        }
         setStatus("Checking that the device is online in the broker...");
         final String mac = deviceMac;
         final String requestedName = deviceNameInput != null
