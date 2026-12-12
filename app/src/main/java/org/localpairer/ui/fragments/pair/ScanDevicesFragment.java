@@ -505,6 +505,16 @@ public class ScanDevicesFragment extends Fragment {
         }
     }
 
+    public static ArrayList<ScanResult> filterMerossAps(List<ScanResult> wifiNetworks) {
+        ArrayList<ScanResult> data = new ArrayList<>();
+        for (ScanResult r : wifiNetworks) {
+            if (r != null && MerossUtils.isMerossAp(r.SSID)) {
+                data.add(r);
+            }
+        }
+        return data;
+    }
+
     private void updateScanStatus(String message) {
         if (scanStatusTextView != null) {
             scanStatusTextView.setText(message);
@@ -607,12 +617,7 @@ public class ScanDevicesFragment extends Fragment {
                 .field("aps", raw.toString())
                 .log();
 
-        // Only filter access points that match the Meross
-        ArrayList<ScanResult> data = new ArrayList<>();
-        for (ScanResult r : wifiNetworks) {
-            if (MerossUtils.isMerossAp(r.SSID))
-                data.add(r);
-        }
+        ArrayList<ScanResult> data = filterMerossAps(wifiNetworks);
 
         adapter.updateData(data);
         if (!data.isEmpty()) {

@@ -433,23 +433,30 @@ public abstract class AbstractWifiFragment extends Fragment {
                 .sensitive("ssid", PairingLog.SensitiveKind.SSID, connectedSsid)
                 .sensitive("bssid", PairingLog.SensitiveKind.BSSID, connectedBssid)
                 .log();
-        if (connectedSsid != null
-                && !connectedSsid.contains("unknown")
-                && !connectedSsid.contains("UNKNOWN")) {
-            if (connectedSsid.startsWith("\"") && connectedSsid.endsWith("\"")
-                    && connectedSsid.length() >= 2) {
-                connectedSsid = connectedSsid.substring(1, connectedSsid.length() - 1);
-            }
-            if (targetSsid != null && !targetSsid.equals(connectedSsid)) {
-                return false;
-            }
+        return ssidMatchesTarget(connectedSsid, targetSsid)
+                && bssidMatchesTarget(connectedBssid, targetBssid);
+    }
+
+    /** Unknown SSIDs are accepted because some OEMs hide them from callbacks. */
+    public static boolean ssidMatchesTarget(@Nullable String connectedSsid,
+                                     @Nullable String targetSsid) {
+        if (connectedSsid == null || targetSsid == null
+                || connectedSsid.contains("unknown")
+                || connectedSsid.contains("UNKNOWN")) {
+            return true;
         }
-        if (targetBssid != null && connectedBssid != null
-                && !"02:00:00:00:00:00".equals(connectedBssid)
-                && !targetBssid.equalsIgnoreCase(connectedBssid)) {
-            return false;
+        if (connectedSsid.startsWith("\"") && connectedSsid.endsWith("\"")
+                && connectedSsid.length() >= 2) {
+            connectedSsid = connectedSsid.substring(1, connectedSsid.length() - 1);
         }
-        return true;
+        return targetSsid.equals(connectedSsid);
+    }
+
+    public static boolean bssidMatchesTarget(@Nullable String connectedBssid,
+                                      @Nullable String targetBssid) {
+        return targetBssid == null || connectedBssid == null
+                || "02:00:00:00:00:00".equals(connectedBssid)
+                || targetBssid.equalsIgnoreCase(connectedBssid);
     }
 
     @RequiresApi(api = Build.VERSION_CODES.Q)
