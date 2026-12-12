@@ -8,8 +8,14 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 import org.localpairer.ui.fragments.account.AccountFragment;
 import org.localpairer.ui.fragments.login.LoginFragment;
+import android.net.wifi.ScanResult;
+
+import org.localpairer.ui.fragments.pair.AbstractWifiFragment;
 import org.localpairer.ui.fragments.pair.ConfigureMqttFragment;
 import org.localpairer.ui.fragments.pair.ExecutePairingFragment;
+import org.localpairer.ui.fragments.pair.ScanDevicesFragment;
+
+import java.util.ArrayList;
 
 public class SecurityDecisionsInstrumentedTest {
     @Test
@@ -25,5 +31,16 @@ public class SecurityDecisionsInstrumentedTest {
         assertFalse(LoginFragment.requiresCertificateConfirmation("sha256"));
         assertFalse(ExecutePairingFragment.wifiFailureMessage("HomeNetwork")
                 .contains("HomeNetwork"));
+        assertTrue(AbstractWifiFragment.ssidMatchesTarget("<unknown ssid>", "Home"));
+        assertFalse(AbstractWifiFragment.ssidMatchesTarget("Other", "Home"));
+
+        ScanResult home = new ScanResult();
+        home.SSID = "Home";
+        ScanResult meross = new ScanResult();
+        meross.SSID = "Meross_AB_1234";
+        ArrayList<ScanResult> results = new ArrayList<>();
+        results.add(home);
+        results.add(meross);
+        assertEquals(1, ScanDevicesFragment.filterMerossAps(results).size());
     }
 }

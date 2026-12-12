@@ -92,6 +92,38 @@ public class MerossBleProtocolTest {
     }
 
     @Test
+    public void sixEntryCapturePreservesOrderAndSecurityFields() throws Exception {
+        String[] ssids = {"Home1", "Home2", "Home3", "Home4", "Home5", "Home6"};
+        int[] channels = {11, 11, 1, 6, 6, 6};
+        int[] encryptions = {6, 6, 13, 6, 8, 6};
+        int[] ciphers = {3, 3, 6, 3, 4, 3};
+        JSONArray wifiList = new JSONArray();
+        for (int i = 0; i < ssids.length; i++) {
+            wifiList.put(new JSONObject()
+                    .put("ssid", java.util.Base64.getEncoder().encodeToString(
+                            ssids[i].getBytes(StandardCharsets.UTF_8)))
+                    .put("bssid", "AA:BB:CC:DD:EE:" + String.format("%02X", i))
+                    .put("channel", channels[i])
+                    .put("signal", i == 2 ? 99 : 100 - i)
+                    .put("encryption", encryptions[i])
+                    .put("cipher", ciphers[i]));
+        }
+
+        List<MerossBleProtocol.WifiEntry> entries =
+                MerossBleProtocol.parseWifiList(
+                        new JSONObject().put("wifiList", wifiList));
+
+        assertEquals(6, entries.size());
+        for (int i = 0; i < ssids.length; i++) {
+            assertEquals(ssids[i], entries.get(i).ssid);
+            assertEquals(channels[i], entries.get(i).channel);
+            assertEquals(encryptions[i], entries.get(i).encryption);
+            assertEquals(ciphers[i], entries.get(i).cipher);
+        }
+        assertEquals(99, entries.get(2).signal);
+    }
+
+    @Test
     public void wifiEntryBuildsTheExpectedPayload() throws Exception {
         MerossBleProtocol.WifiEntry entry = new MerossBleProtocol.WifiEntry(
                 "Home", "AA:BB", 6, -40, 2, 3);
