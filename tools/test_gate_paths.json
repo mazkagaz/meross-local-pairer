@@ -7,10 +7,7 @@
       ],
       "unit": true,
       "functional": true,
-      "test_link": true,
-      "exclude": [
-        "app/src/main/res/*"
-      ]
+      "test_link": true
     },
     {
       "name": "pairer-merosslib",
