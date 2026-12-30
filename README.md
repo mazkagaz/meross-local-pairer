@@ -303,6 +303,7 @@ does not come back is proposed for removal after 48 hours.
 | The device is not ONLINE | port 2001 reachable, broker running, add-on logs |
 | Device already linked to the Meross cloud | reset the device before pairing |
 | WPA3 only | use a WPA2 SSID or a dedicated 2.4 GHz network |
+| Update refused after switching install channel | GitHub and Obtainium provide APKs signed with the project key; F-Droid signs with its own key. If the signatures differ, uninstall the old app once before installing the new one |
 
 ## For developers
 
