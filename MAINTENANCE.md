@@ -1,21 +1,23 @@
 # Maintenance — Meross Local Pairer
 
-Dernière revue : **2026-0-27**
+Dernière revue : **2026-12-30**
 
 ## Politique de support
 
 - **Android** : `compileSdk`/`targetSdk` 37, `minSdk` 24.
-- **JDK CI** : 17 ; source/toolchain Java 0.
+- **JDK CI** : 17 ; source/toolchain Java 17.
 - **Gradle / AGP** : versions épinglées dans le wrapper et `build.gradle`.
-- **F-Droid** : recette différée après le 2027-02-15 ; ne pas la considérer
-  comme maintenue avant cette date.
+- **F-Droid** : recette locale alignée sur les releases ; nouvelle soumission
+  différée après le 2027-02-15.
 - **Play Store** : décision séparée ; aucun build Play automatique.
 
 ## Rythme
 
 | Fréquence | Action |
 |---|---|
-| Chaque PR | build, lint Android, tests unitaires, traductions ; budget lint de 0 warnings maximum |
+| PR avec changements de code | build, lint Android, tests unitaires ; budget lint de 0 warnings maximum |
+| PR avec changements documentaires | job Docs (contrôle des traductions du manifeste) |
+| Toute PR | Feature tests et agrégat Quality |
 | Hebdomadaire | rebuild planifié pour détecter les changements d’environnement |
 | Mensuel | revue des PR Dependabot Gradle et GitHub Actions |
 | Trimestriel | revue SDK Android, AGP, Gradle, JDK |
@@ -36,7 +38,7 @@ Dernière revue : **2026-0-27**
 - [ ] Les traductions sont synchronisées.
 - [ ] Le build release est signé avec les secrets de release.
 - [ ] L’APK est testé sur au moins une version Android récente.
-- [ ] La recette F-Droid n’est mise à jour qu’au moment de la soumission.
+- [ ] La recette F-Droid locale est alignée sur le tag de la release ; sa soumission à F-Droid reste une étape séparée et planifiée dans la roadmap.
 
 ## Règles de conception
 
@@ -45,5 +47,6 @@ Dernière revue : **2026-0-27**
 - Les erreurs de permissions, TLS, BLE et stockage doivent être testées.
 - Un changement de SDK ou d’AGP est une PR dédiée, jamais mélangée à une
   évolution fonctionnelle.
-- La politique de signature reste stable : Play et F-Droid ont des clés
-  distinctes.
+- La politique de signature reste stable : les APK de GitHub Releases, également
+  distribués par Obtainium, utilisent la clé du projet ; F-Droid utilise sa propre
+  clé. L’application n’est pas publiée sur le Play Store.
