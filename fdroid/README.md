@@ -20,9 +20,11 @@ et dépôt maintenu depuis moins de trois mois. Ne pas la rouvrir ; soumettre
 une nouvelle MR après la période de trois mois, avec la recette réduite à la
 dernière version.
 
-Le fichier ne contient que la dernière version (2.1.0, `versionCode` 73) et
-son hash de commit complet, comme exigé par le template F-Droid. Les prochaines versions seront détectées par
-`AutoUpdateMode: Version` / `UpdateCheckMode: Tags`.
+Le fichier ne contient que la dernière version préparée et son hash de commit
+complet, comme exigé par le template F-Droid. À la revue du 2026-12-30, il
+s’agit de la version 2.6.0 (`versionCode` 83), dont le commit correspond au tag
+`v2.6.0`. Les prochaines versions seront détectées par `AutoUpdateMode: Version`
+/ `UpdateCheckMode: Tags`.
 
 ## Signature
 
@@ -32,7 +34,9 @@ sinon Android refuse la mise à jour pour cause de signature différente.
 
 ## Vérifications
 
-- `minSdkVersion` 24, `targetSdkVersion` 37, Gradle 9.9.1, JDK 17.
+- `minSdkVersion` 24, `targetSdkVersion` 37, JDK 17 ; versions Gradle/AGP
+  épinglées dans `gradle/wrapper/gradle-wrapper.properties` et `build.gradle`
+  à la racine du dépôt.
 - Réseau : HTTP en clair limité à l'AP d'appairage `10.10.10.1` et aux hôtes
   locaux `.local`/`.lan` ; MQTT en TLS.
 - Aucun identifiant du cloud Meross, aucune télémétrie.
