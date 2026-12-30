@@ -317,6 +317,7 @@ appareil qui ne revient pas est proposé à la suppression après 48 heures.
 | L'appareil n'est pas ONLINE | port 2001 joignable, broker démarré, logs de l'add-on |
 | Appareil déjà lié au cloud Meross | réinitialiser l'appareil avant l'appairage |
 | WPA3 uniquement | utiliser un SSID WPA2 ou un réseau 2,4 GHz dédié |
+| Mise à jour refusée après un changement de canal d’installation | GitHub et Obtainium fournissent des APK signés avec la clé du projet ; F-Droid signe avec sa propre clé. Si les signatures diffèrent, désinstaller une fois l’ancienne application avant d’installer la nouvelle |
 
 ## Pour les développeurs
 
