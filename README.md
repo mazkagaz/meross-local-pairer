@@ -71,9 +71,11 @@ Meross device ──MQTT/TLS──> Meross Local Broker add-on ──API/MQTT─
 
 <!-- END VERSION TABLE -->
 
-The broker 2.0 / integration 5.0 pair (profile schema 4) does not change the
-pairing protocol. Pairer support will be validated with broker 2.0 before that
-release is recommended; no pairer-side schema work is planned.
+No pairer-side schema work is planned for profile schema 4. Pairing continues
+to use HTTPS 2004 and broker certificate pinning. Before recommending a new
+broker/integration release, run the existing pairing flows against it and
+verify HTTPS 2004, broker certificate pinning and local account creation.
+Current validation status is tracked in `docs/ROADMAP.md`.
 
 ## Downloading the app
 

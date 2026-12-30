@@ -72,10 +72,12 @@ Appareil Meross ──MQTT/TLS──> add-on Meross Local Broker ──API/MQTT�
 
 <!-- END VERSION TABLE -->
 
-La paire broker 2.0 / intégration 5.0 (schéma de profil 4) ne change pas le
-protocole d'appairage. La compatibilité du pairer sera validée avec le broker
-2.0 avant que cette release soit recommandée ; aucun travail de schéma n'est
-prévu côté pairer.
+Aucun travail de schéma n'est prévu côté pairer pour le schéma de profil 4.
+L'appairage utilise toujours HTTPS 2004 et l'épinglage du certificat du broker.
+Avant de recommander une nouvelle version du broker ou de l'intégration,
+exécuter les parcours d'appairage existants et vérifier HTTPS 2004, l'épinglage
+du certificat du broker et la création du compte local. Le statut de validation
+courant est suivi dans `docs/ROADMAP.md`.
 
 ## Télécharger l'application
 
